@@ -10,6 +10,7 @@ export default function HomePage() {
   const [doctors, setDoctors] = useState([]);
   const [upcomingApt, setUpcomingApt] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -53,12 +54,14 @@ export default function HomePage() {
           }
         }
 
-        // Fetch their next upcoming appointment
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+
         const { data: apts } = await supabase
           .from('appointments')
-          .select('*, doctors(full_name, avatar_url, specialty)')
+          .select('*, doctors!doctor_id(full_name, avatar_url, specialty)')
           .eq('patient_id', authUser.id)
-          .gte('appointment_time', new Date().toISOString())
+          .gte('appointment_time', todayStart.toISOString())
           .order('appointment_time', { ascending: true })
           .limit(1);
 
@@ -86,8 +89,14 @@ export default function HomePage() {
 
   return (
     <div className="app-layout">
+      {/* Sidebar Backdrop */}
+      <div
+        className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
+        onClick={() => setIsSidebarOpen(false)}
+      ></div>
+
       {/* Sidebar */}
-      <aside className="sidebar">
+      <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-logo">
           <h2>تـيـلي هـيـلث</h2>
         </div>
@@ -140,6 +149,9 @@ export default function HomePage() {
       <main className="main-content">
         <div className="topbar">
           <div className="topbar-left">
+            <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+              <span className="material-symbols-outlined">menu</span>
+            </button>
             <h1>الرئيسية</h1>
           </div>
           <div className="topbar-search">
@@ -192,7 +204,7 @@ export default function HomePage() {
                 </div>
                 <div style={{ textAlign: 'left' }}>
                   <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--primary)' }}>
-                    {new Date(upcomingApt.appointment_time).toLocaleDateString('ar-SA')} - {new Date(upcomingApt.appointment_time).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })}
+                    {new Date(upcomingApt.appointment_time).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })} - {new Date(upcomingApt.appointment_time).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                   </p>
                   <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
                     <Link href="/video-consultation" className="btn btn-primary btn-sm">

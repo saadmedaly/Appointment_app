@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 export default function DoctorsPage() {
     const [doctors, setDoctors] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [filters, setFilters] = useState({
         specialty: "",
         city: "",
@@ -84,7 +85,13 @@ export default function DoctorsPage() {
 
     return (
         <div className="app-layout">
-            <aside className="sidebar">
+            {/* Sidebar Backdrop */}
+            <div
+                className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
+                onClick={() => setIsSidebarOpen(false)}
+            ></div>
+
+            <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
                 <div className="sidebar-logo"><h2>تلي هيلث</h2></div>
                 <nav className="sidebar-nav">
                     <Link href="/" className="nav-item">
@@ -108,6 +115,9 @@ export default function DoctorsPage() {
             <main className="main-content">
                 <div className="topbar">
                     <div className="topbar-left">
+                        <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+                            <span className="material-symbols-outlined">menu</span>
+                        </button>
                         <div className="breadcrumb">
                             <Link href="/">الرئيسية</Link>
                             <span className="separator">/</span>
@@ -173,11 +183,12 @@ export default function DoctorsPage() {
                     ) : (
                         <div style={{ display: 'grid', gap: 16 }}>
                             {filteredDoctors.map(doctor => (
-                                <div key={doctor.id} className="card" style={{ padding: 20 }}>
-                                    <div style={{ display: 'flex', gap: 20 }}>
+                                <div key={doctor.id} className="card doctor-search-card" style={{ padding: 20 }}>
+                                    <div className="doctor-search-card-content" style={{ display: 'flex', gap: 20 }}>
                                         <img
                                             src={doctor.image}
                                             alt={doctor.name}
+                                            className="doctor-search-avatar"
                                             style={{
                                                 width: 100,
                                                 height: 100,
@@ -224,23 +235,25 @@ export default function DoctorsPage() {
                                                 </div>
                                             </div>
 
-                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, borderTop: '1px solid var(--border-light)' }}>
-                                                <div>
+                                            <div className="doctor-search-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, borderTop: '1px solid var(--border-light)' }}>
+                                                <div className="doctor-search-next-slot">
                                                     <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>أقرب موعد متاح</p>
                                                     <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--primary)' }}>{doctor.nextSlot}</p>
                                                 </div>
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                                                    <div style={{ textAlign: 'right', marginLeft: 16 }}>
+                                                <div className="doctor-search-actions" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                                    <div className="doctor-search-price" style={{ textAlign: 'right', marginLeft: 16 }}>
                                                         <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>سعر الكشف</p>
                                                         <p style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)' }}>{doctor.price} أوقية</p>
                                                     </div>
-                                                    <Link href={`/doctor-profile?id=${doctor.id}`} className="btn btn-outline btn-sm">
-                                                        عرض الملف
-                                                    </Link>
-                                                    <Link href={`/booking?doctor=${doctor.id}`} className="btn btn-primary btn-sm">
-                                                        <span className="material-symbols-outlined" style={{ fontSize: 16 }}>calendar_today</span>
-                                                        احجز الآن
-                                                    </Link>
+                                                    <div className="doctor-search-buttons" style={{ display: 'flex', gap: 8 }}>
+                                                        <Link href={`/doctor-profile?id=${doctor.id}`} className="btn btn-outline btn-sm">
+                                                            عرض الملف
+                                                        </Link>
+                                                        <Link href={`/booking?doctor=${doctor.id}`} className="btn btn-primary btn-sm">
+                                                            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>calendar_today</span>
+                                                            احجز الآن
+                                                        </Link>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>

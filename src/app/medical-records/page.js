@@ -7,6 +7,7 @@ export default function MedicalRecords() {
     const [reports, setReports] = useState([]);
     const [loading, setLoading] = useState(true);
     const [user, setUser] = useState(null);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     useEffect(() => {
         const fetchRecords = async () => {
@@ -44,7 +45,12 @@ export default function MedicalRecords() {
 
     return (
         <div className="app-layout">
-            <aside className="sidebar">
+            <div
+                className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
+                onClick={() => setIsSidebarOpen(false)}
+            ></div>
+
+            <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
                 <div className="sidebar-logo"><h2>تلي هيلث</h2></div>
                 <nav className="sidebar-nav">
                     <Link href="/" className="nav-item"><span className="material-symbols-outlined">home</span>الرئيسية</Link>
@@ -58,6 +64,9 @@ export default function MedicalRecords() {
             <main className="main-content">
                 <div className="topbar">
                     <div className="topbar-left">
+                        <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+                            <span className="material-symbols-outlined">menu</span>
+                        </button>
                         <div className="breadcrumb">
                             <Link href="/">الرئيسية</Link>
                             <span className="separator">/</span>

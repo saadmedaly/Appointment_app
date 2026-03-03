@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 export default function AdminAppointments() {
     const [appointments, setAppointments] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [adminUser, setAdminUser] = useState(null);
     const [searchTerm, setSearchTerm] = useState("");
     const router = useRouter();
@@ -72,7 +73,13 @@ export default function AdminAppointments() {
 
     return (
         <div className="app-layout">
-            <aside className="sidebar" dir="rtl">
+            {/* Sidebar Backdrop */}
+            <div
+                className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
+                onClick={() => setIsSidebarOpen(false)}
+            ></div>
+
+            <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`} dir="rtl">
                 <div className="sidebar-logo">
                     <h2>مدير المنصة</h2>
                     <span>لوحة التحكم الطبية</span>
@@ -112,7 +119,12 @@ export default function AdminAppointments() {
 
             <main className="main-content" dir="rtl">
                 <div className="topbar">
-                    <div className="topbar-left"><h1>إدارة المواعيد</h1></div>
+                    <div className="topbar-left">
+                        <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+                            <span className="material-symbols-outlined">menu</span>
+                        </button>
+                        <h1>إدارة المواعيد</h1>
+                    </div>
                     <div className="topbar-search">
                         <span className="material-symbols-outlined">search</span>
                         <input
@@ -143,7 +155,7 @@ export default function AdminAppointments() {
                                     <tr key={apt.id}>
                                         <td>{apt.users?.full_name || "غير متوفر"}</td>
                                         <td>{apt.doctors?.full_name || "غير متوفر"}</td>
-                                        <td>{new Date(apt.appointment_time).toLocaleString('ar-SA')}</td>
+                                        <td>{new Date(apt.appointment_time).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}</td>
                                         <td>{statusBadge(apt.status)}</td>
                                         <td>
                                             <div style={{ display: 'flex', gap: 4 }}>

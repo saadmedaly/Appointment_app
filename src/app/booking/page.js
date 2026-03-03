@@ -16,7 +16,13 @@ function BookingContent() {
 
     // Date and time selection states
     const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
-    const [selectedTime, setSelectedTime] = useState("10:00");
+    const [selectedTime, setSelectedTime] = useState(() => {
+        const now = new Date();
+        const hour = now.getHours();
+        // Default to next hour or 9 AM if it is late
+        if (hour >= 16 || hour < 9) return "09:00";
+        return `${String(hour + 1).padStart(2, '0')}:00`;
+    });
 
     useEffect(() => {
         const fetchDoctor = async () => {
@@ -95,7 +101,7 @@ function BookingContent() {
     const timeSlots = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "13:00", "13:30", "14:00", "14:30", "15:00"];
 
     return (
-        <div className="grid-2" style={{ gridTemplateColumns: '1fr 380px' }}>
+        <div className="grid-2 booking-grid">
             <div>
                 {/* Date and Time Selection */}
                 <div className="card" style={{ marginBottom: 24 }}>
@@ -232,9 +238,16 @@ function BookingContent() {
 }
 
 export default function BookingPage() {
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
     return (
         <div className="app-layout">
-            <aside className="sidebar">
+            <div
+                className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
+                onClick={() => setIsSidebarOpen(false)}
+            ></div>
+
+            <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
                 <div className="sidebar-logo"><h2>تـلي هـيـلث</h2></div>
                 <nav className="sidebar-nav">
                     <Link href="/" className="nav-item"><span className="material-symbols-outlined">home</span>الرئيسية</Link>
@@ -246,6 +259,9 @@ export default function BookingPage() {
             <main className="main-content">
                 <div className="topbar">
                     <div className="topbar-left">
+                        <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+                            <span className="material-symbols-outlined">menu</span>
+                        </button>
                         <div className="breadcrumb">
                             <Link href="/">الرئيسية</Link><span className="separator">/</span>
                             <Link href="/doctors">الأطباء</Link><span className="separator">/</span>

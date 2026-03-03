@@ -7,6 +7,7 @@ export default function AppointmentsPage() {
     const [activeTab, setActiveTab] = useState("upcoming");
     const [appointments, setAppointments] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     useEffect(() => {
         const fetchAppointments = async () => {
@@ -16,30 +17,36 @@ export default function AppointmentsPage() {
                 return;
             }
 
-            const { data, error } = await supabase
+            const { data, error: aptError } = await supabase
                 .from('appointments')
                 .select(`
                     id, appointment_time, status, reason, payment_amount, currency,
-                    doctors:doctor_id(id, specialty, full_name, avatar_url, consultation_fee)
+                    doctors!doctor_id(id, specialty, full_name, avatar_url, consultation_fee)
                 `)
                 .eq('patient_id', user.id)
                 .order('appointment_time', { ascending: false });
 
+            if (aptError) console.error("Patient query error:", aptError);
             if (data) {
+                const now = new Date();
+                const today = now.toDateString();
+
                 const mapped = data.map(apt => {
                     const dDate = new Date(apt.appointment_time);
+                    const isToday = dDate.toDateString() === today;
+
                     return {
                         id: apt.id,
                         doctorName: apt.doctors?.full_name || "طبيب",
                         specialty: apt.doctors?.specialty || "عام",
-                        date: dDate.toLocaleDateString('ar-SA'),
-                        time: dDate.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }),
+                        date: dDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }),
+                        time: dDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
                         type: "استشارة فيديو",
-                        status: apt.status === 'confirmed' ? 'مؤكد' : apt.status === 'completed' ? 'مكتمل' : 'قيد الانتظار',
+                        status: apt.status === 'confirmed' ? 'مؤكد' : apt.status === 'completed' ? 'مكتمل' : apt.status === 'cancelled' ? 'ملغي' : 'قيد الانتظار',
                         avatar: apt.doctors?.avatar_url || "/images/doctor-female-1.png",
                         price: Number(apt.payment_amount) || apt.doctors?.consultation_fee || 0,
                         currency: apt.currency || 'أوقية',
-                        isUpcoming: dDate > new Date()
+                        isUpcoming: dDate >= now || isToday
                     };
                 });
                 setAppointments(mapped);
@@ -78,7 +85,13 @@ export default function AppointmentsPage() {
 
     return (
         <div className="app-layout">
-            <aside className="sidebar">
+            {/* Sidebar Backdrop */}
+            <div
+                className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
+                onClick={() => setIsSidebarOpen(false)}
+            ></div>
+
+            <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
                 <div className="sidebar-logo"><h2>تلي هيلث</h2></div>
                 <nav className="sidebar-nav">
                     <Link href="/" className="nav-item">
@@ -102,6 +115,9 @@ export default function AppointmentsPage() {
             <main className="main-content">
                 <div className="topbar">
                     <div className="topbar-left">
+                        <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+                            <span className="material-symbols-outlined">menu</span>
+                        </button>
                         <div className="breadcrumb">
                             <Link href="/">الرئيسية</Link>
                             <span className="separator">/</span>

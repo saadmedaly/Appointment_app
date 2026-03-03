@@ -1,10 +1,17 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
 
 export default function NotificationsPage() {
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     return (
         <div className="app-layout">
-            <aside className="sidebar">
+            <div
+                className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
+                onClick={() => setIsSidebarOpen(false)}
+            ></div>
+
+            <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
                 <div className="sidebar-logo"><h2>منصة الرعاية الصحية</h2></div>
                 <nav className="sidebar-nav">
                     <Link href="/" className="nav-item"><span className="material-symbols-outlined">dashboard</span>لوحة القيادة</Link>
@@ -16,7 +23,12 @@ export default function NotificationsPage() {
             </aside>
             <main className="main-content">
                 <div className="topbar">
-                    <div className="topbar-left"><h1>مركز التنبيهات</h1></div>
+                    <div className="topbar-left">
+                        <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+                            <span className="material-symbols-outlined">menu</span>
+                        </button>
+                        <h1>مركز التنبيهات</h1>
+                    </div>
                     <div className="topbar-right">
                         <button className="btn btn-secondary btn-sm">تعيين الكل كمقروء</button>
                         <Link href="/notification-settings" className="btn btn-secondary btn-sm">

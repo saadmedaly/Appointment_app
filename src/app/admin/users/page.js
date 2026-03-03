@@ -11,6 +11,7 @@ export default function AdminUsers() {
     const [loading, setLoading] = useState(true);
     const [adminUser, setAdminUser] = useState(null);
     const [searchTerm, setSearchTerm] = useState("");
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const router = useRouter();
 
     useEffect(() => {
@@ -65,70 +66,94 @@ export default function AdminUsers() {
         }
     };
 
+    const filteredPatients = patients.filter(p =>
+        p.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        p.email?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    const filteredDoctors = doctors.filter(d =>
+        d.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        d.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        d.specialty?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    const filteredAdmins = admins.filter(a =>
+        a.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        a.email?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
     if (loading) return <div style={{ padding: 40, textAlign: 'center' }}>جاري التحميل...</div>;
 
     const renderTable = (dataList, roleName, table) => (
-        <table className="data-table" style={{ width: '100%', marginBottom: 32 }}>
-            <thead>
-                <tr>
-                    <th>الاسم</th>
-                    <th>البريد الإلكتروني</th>
-                    <th>النوع</th>
-                    {roleName === 'كادر طبي' && <th>التخصص</th>}
-                    <th>تاريخ الانضمام</th>
-                    <th>الإجراءات</th>
-                </tr>
-            </thead>
-            <tbody>
-                {dataList.length === 0 ? (
+        <div className="table-responsive">
+            <table className="data-table" style={{ width: '100%', marginBottom: 32 }}>
+                <thead>
                     <tr>
-                        <td colSpan={roleName === 'كادر طبي' ? 6 : 5} style={{ textAlign: 'center', padding: 20 }}>لا يوجد بيانات</td>
+                        <th>الاسم</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>النوع</th>
+                        {roleName === 'كادر طبي' && <th>التخصص</th>}
+                        <th>تاريخ الانضمام</th>
+                        <th>الإجراءات</th>
                     </tr>
-                ) : dataList.map((user) => (
-                    <tr key={user.id}>
-                        <td>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                                {user.avatar_url ? (
-                                    <img src={user.avatar_url} style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover' }} alt="Avatar" />
-                                ) : (
-                                    <div className="avatar" style={{ background: 'var(--primary)', color: 'white', width: 36, height: 36, fontSize: 13 }}>
-                                        {user.full_name?.charAt(0) || "م"}
+                </thead>
+                <tbody>
+                    {dataList.length === 0 ? (
+                        <tr>
+                            <td colSpan={roleName === 'كادر طبي' ? 6 : 5} style={{ textAlign: 'center', padding: 20 }}>لا يوجد بيانات</td>
+                        </tr>
+                    ) : dataList.map((user) => (
+                        <tr key={user.id}>
+                            <td>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                    {user.avatar_url ? (
+                                        <img src={user.avatar_url} style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover' }} alt="Avatar" />
+                                    ) : (
+                                        <div className="avatar" style={{ background: 'var(--primary)', color: 'white', width: 36, height: 36, fontSize: 13 }}>
+                                            {user.full_name?.charAt(0) || "م"}
+                                        </div>
+                                    )}
+                                    <div>
+                                        <p style={{ fontWeight: 600, fontSize: 13 }}>{user.full_name}</p>
                                     </div>
-                                )}
-                                <div>
-                                    <p style={{ fontWeight: 600, fontSize: 13 }}>{user.full_name}</p>
                                 </div>
-                            </div>
-                        </td>
-                        <td>{user.email || "غير متوفر"}</td>
-                        <td>
-                            <span className={`badge ${roleName === 'كادر طبي' ? 'badge-info' : roleName === 'مسؤول' ? 'badge-danger' : 'badge-primary'}`}>
-                                {roleName === 'كادر طبي' ? 'طبيب' : roleName === 'مسؤول' ? 'مسؤول' : 'مريض'}
-                            </span>
-                        </td>
-                        {roleName === 'كادر طبي' && (
-                            <td><span style={{ fontSize: 13 }}>{user.specialty || "عام"}</span></td>
-                        )}
-                        <td><span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{new Date(user.created_at).toLocaleDateString('ar-SA')}</span></td>
-                        <td>
-                            <div style={{ display: 'flex', gap: 4 }}>
-                                <button className="btn btn-secondary btn-sm" style={{ padding: '6px 8px' }}>
-                                    <span className="material-symbols-outlined" style={{ fontSize: 16 }}>edit</span>
-                                </button>
-                                <button onClick={() => handleDelete(user.id, table)} className="btn btn-secondary btn-sm" style={{ padding: '6px 8px', color: 'var(--danger)' }}>
-                                    <span className="material-symbols-outlined" style={{ fontSize: 16 }}>delete</span>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                ))}
-            </tbody>
-        </table>
+                            </td>
+                            <td>{user.email || "غير متوفر"}</td>
+                            <td>
+                                <span className={`badge ${roleName === 'كادر طبي' ? 'badge-info' : roleName === 'مسؤول' ? 'badge-danger' : 'badge-primary'}`}>
+                                    {roleName === 'كادر طبي' ? 'طبيب' : roleName === 'مسؤول' ? 'مسؤول' : 'مريض'}
+                                </span>
+                            </td>
+                            {roleName === 'كادر طبي' && (
+                                <td><span style={{ fontSize: 13 }}>{user.specialty || "عام"}</span></td>
+                            )}
+                            <td><span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{new Date(user.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}</span></td>
+                            <td>
+                                <div style={{ display: 'flex', gap: 4 }}>
+                                    <button className="btn btn-secondary btn-sm" style={{ padding: '6px 8px' }}>
+                                        <span className="material-symbols-outlined" style={{ fontSize: 16 }}>edit</span>
+                                    </button>
+                                    <button onClick={() => handleDelete(user.id, table)} className="btn btn-secondary btn-sm" style={{ padding: '6px 8px', color: 'var(--danger)' }}>
+                                        <span className="material-symbols-outlined" style={{ fontSize: 16 }}>delete</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
     );
 
     return (
         <div className="app-layout">
-            <aside className="sidebar" dir="rtl">
+            {/* Sidebar Backdrop */}
+            <div
+                className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
+                onClick={() => setIsSidebarOpen(false)}
+            ></div>
+
+            <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`} dir="rtl">
                 <div className="sidebar-logo">
                     <h2>مدير المنصة</h2>
                     <span>لوحة التحكم الطبية</span>
@@ -172,7 +197,12 @@ export default function AdminUsers() {
 
             <main className="main-content" dir="rtl">
                 <div className="topbar">
-                    <div className="topbar-left"><h1>إدارة المستخدمين</h1></div>
+                    <div className="topbar-left">
+                        <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+                            <span className="material-symbols-outlined">menu</span>
+                        </button>
+                        <h1>إدارة المستخدمين</h1>
+                    </div>
                     <div className="topbar-search">
                         <span className="material-symbols-outlined">search</span>
                         <input

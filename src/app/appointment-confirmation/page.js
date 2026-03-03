@@ -42,7 +42,7 @@ function ConfirmationContent() {
                     id, 
                     appointment_time, 
                     status,
-                    doctors(full_name, specialty, avatar_url)
+                    doctors!doctor_id(full_name, specialty, avatar_url)
                 `)
                 .eq('id', finalId)
                 .single();
@@ -61,8 +61,8 @@ function ConfirmationContent() {
     if (loading) return <div style={{ padding: 40, textAlign: 'center' }}>جاري التحميل...</div>;
     if (!appointment) return <div style={{ padding: 40, textAlign: 'center' }}>لم يتم العثور على تفاصيل الحجز</div>;
 
-    const date = new Date(appointment.appointment_time).toLocaleDateString('ar-SA', { day: 'numeric', month: 'long', year: 'numeric' });
-    const time = new Date(appointment.appointment_time).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+    const date = new Date(appointment.appointment_time).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const time = new Date(appointment.appointment_time).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 
     return (
         <div className="confirmation-page">
@@ -146,9 +146,16 @@ function ConfirmationContent() {
 }
 
 export default function AppointmentConfirmation() {
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
     return (
         <div className="app-layout">
-            <aside className="sidebar">
+            <div
+                className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
+                onClick={() => setIsSidebarOpen(false)}
+            ></div>
+
+            <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
                 <div className="sidebar-logo"><h2>تـلي هـيـلث</h2></div>
                 <nav className="sidebar-nav">
                     <Link href="/" className="nav-item"><span className="material-symbols-outlined">home</span>الرئيسية</Link>
@@ -159,7 +166,12 @@ export default function AppointmentConfirmation() {
             </aside>
             <main className="main-content">
                 <div className="topbar">
-                    <div className="topbar-left"><h1>تأكيد الحجز</h1></div>
+                    <div className="topbar-left">
+                        <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+                            <span className="material-symbols-outlined">menu</span>
+                        </button>
+                        <h1>تأكيد الحجز</h1>
+                    </div>
                 </div>
                 <div className="page-container">
                     <Suspense fallback={<div style={{ padding: 40, textAlign: 'center' }}>جاري التحميل...</div>}>

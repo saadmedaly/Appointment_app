@@ -10,6 +10,7 @@ export default function MessagesPage() {
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState("");
     const [loading, setLoading] = useState(true);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     useEffect(() => {
         initChat();
@@ -123,7 +124,13 @@ export default function MessagesPage() {
 
     return (
         <div className="app-layout">
-            <aside className="sidebar">
+            {/* Sidebar Backdrop */}
+            <div
+                className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
+                onClick={() => setIsSidebarOpen(false)}
+            ></div>
+
+            <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
                 <div className="sidebar-logo"><h2>تلي هيلث</h2></div>
                 <nav className="sidebar-nav">
                     <Link href="/" className="nav-item"><span className="material-symbols-outlined">home</span>الرئيسية</Link>
@@ -134,17 +141,22 @@ export default function MessagesPage() {
             </aside>
             <main className="main-content">
                 <div className="topbar">
-                    <div className="topbar-left"><h1>المحادثات</h1></div>
+                    <div className="topbar-left">
+                        <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+                            <span className="material-symbols-outlined">menu</span>
+                        </button>
+                        <h1>المحادثات</h1>
+                    </div>
                 </div>
 
                 {loading ? (
                     <div style={{ textAlign: 'center', padding: 40 }}>جاري استرجاع المحادثات...</div>
                 ) : (
-                    <div className="page-container" style={{ padding: 0, height: 'calc(100vh - var(--topbar-height) - 40px)', background: 'var(--white)', borderRadius: 'var(--radius)', border: '1px solid var(--border-light)', overflow: 'hidden' }}>
-                        <div style={{ display: 'flex', height: '100%' }}>
+                    <div className="page-container chat-page-container" style={{ padding: 0, height: 'calc(100vh - var(--topbar-height) - 40px)', background: 'var(--white)', borderRadius: 'var(--radius)', border: '1px solid var(--border-light)', overflow: 'hidden' }}>
+                        <div className="chat-layout" style={{ display: 'flex', height: '100%' }}>
 
                             {/* Conversations List */}
-                            <div style={{ width: 340, borderLeft: '1px solid var(--border-light)', display: 'flex', flexDirection: 'column' }}>
+                            <div className={`contacts-list ${activeContact ? 'hide-on-mobile' : ''}`} style={{ width: 340, borderLeft: '1px solid var(--border-light)', display: 'flex', flexDirection: 'column' }}>
                                 <div style={{ padding: 20, borderBottom: '1px solid var(--border-light)' }}>
                                     <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>جهات الاتصال</h3>
                                     <input className="form-input" placeholder="بحث..." style={{ width: '100%' }} />
@@ -176,7 +188,7 @@ export default function MessagesPage() {
                             </div>
 
                             {/* Chat Area */}
-                            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
+                            <div className={`chat-area ${!activeContact ? 'hide-on-mobile' : ''}`} style={{ flex: 1, display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
                                 {!activeContact ? (
                                     <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', flexDirection: 'column', gap: 12 }}>
                                         <span className="material-symbols-outlined" style={{ fontSize: 64, opacity: 0.5 }}>chat</span>
@@ -185,7 +197,14 @@ export default function MessagesPage() {
                                 ) : (
                                     <>
                                         {/* Chat Header */}
-                                        <div style={{ padding: '16px 24px', background: 'var(--white)', borderBottom: '1px solid var(--border-light)', display: 'flex', alignItems: 'center' }}>
+                                        <div style={{ padding: '16px 24px', background: 'var(--white)', borderBottom: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', gap: 12 }}>
+                                            <button
+                                                className="btn btn-secondary btn-sm mobile-only"
+                                                onClick={() => setActiveContact(null)}
+                                                style={{ padding: '4px', minWidth: 'auto' }}
+                                            >
+                                                <span className="material-symbols-outlined">arrow_forward</span>
+                                            </button>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                                                 {activeContact.avatar ? (
                                                     <img src={activeContact.avatar} style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover' }} alt="Avatar" />

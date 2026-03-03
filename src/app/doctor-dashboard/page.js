@@ -8,6 +8,7 @@ export default function DoctorDashboard() {
     const [appointments, setAppointments] = useState([]);
     const [doctorInfo, setDoctorInfo] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     useEffect(() => {
         const fetchDashboardData = async () => {
@@ -35,8 +36,14 @@ export default function DoctorDashboard() {
             if (aptError) console.error("Error fetching doctor's appointments:", aptError);
 
             if (allApts) {
-                // Future Appointments for the list
-                const futureApts = allApts.filter(a => new Date(a.appointment_time) >= new Date());
+                const now = new Date();
+                const todayStr = now.toDateString();
+
+                // Future or Today's Appointments for the list (unfiltered by time, just by day)
+                const futureApts = allApts.filter(a => {
+                    const dDate = new Date(a.appointment_time);
+                    return dDate >= now || dDate.toDateString() === todayStr;
+                });
                 setAppointments(futureApts);
 
                 // Stats calculation
@@ -69,7 +76,13 @@ export default function DoctorDashboard() {
 
     return (
         <div className="app-layout">
-            <aside className="sidebar">
+            {/* Sidebar Backdrop */}
+            <div
+                className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
+                onClick={() => setIsSidebarOpen(false)}
+            ></div>
+
+            <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
                 <div className="sidebar-logo"><h2>تلي هيلث - للطبيب</h2></div>
                 <nav className="sidebar-nav">
                     <Link href="/doctor-dashboard" className="nav-item active"><span className="material-symbols-outlined">dashboard</span>لوحة التحكم</Link>
@@ -87,8 +100,13 @@ export default function DoctorDashboard() {
             <main className="main-content">
                 <div className="topbar">
                     <div className="topbar-left">
-                        <h1>مرحباً، {doctorInfo?.full_name || "دكتور"}</h1>
-                        <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>{specialty}</p>
+                        <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+                            <span className="material-symbols-outlined">menu</span>
+                        </button>
+                        <div>
+                            <h1>مرحباً، {doctorInfo?.full_name || "دكتور"}</h1>
+                            <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>{specialty}</p>
+                        </div>
                     </div>
                 </div>
                 <div className="page-container">
@@ -139,8 +157,8 @@ export default function DoctorDashboard() {
                                             <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{apt.reason || "استشارة عامة"}</p>
                                         </div>
                                         <div style={{ textAlign: 'left', marginLeft: 20 }}>
-                                            <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--primary)' }}>{date.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })}</p>
-                                            <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{date.toLocaleDateString('ar-SA')}</span>
+                                            <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--primary)' }}>{date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p>
+                                            <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                                         </div>
                                         <div style={{ display: 'flex', gap: 8 }}>
                                             <Link href={`/video-consultation?id=${apt.id}`} className="btn btn-primary btn-sm">
