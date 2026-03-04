@@ -83,7 +83,7 @@ function ConfirmationContent() {
                         <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{appointment.doctors?.specialty}</p>
                     </div>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                <div className="confirmation-details-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                     {[
                         { icon: 'calendar_today', label: 'التاريخ', value: date },
                         { icon: 'schedule', label: 'الوقت', value: time },
@@ -109,7 +109,7 @@ function ConfirmationContent() {
                 </div>
             </div>
 
-            <div style={{ display: 'flex', gap: 16 }}>
+            <div className="confirmation-actions" style={{ display: 'flex', gap: 16 }}>
                 <Link href="/" className="btn btn-primary">
                     <span className="material-symbols-outlined" style={{ fontSize: 18 }}>home</span>
                     العودة للرئيسية
@@ -122,9 +122,24 @@ function ConfirmationContent() {
 
             <div className="grid-3" style={{ width: '100%', maxWidth: 560, marginTop: 32 }}>
                 {[
-                    { icon: 'download', title: 'تحميل الفاتورة', desc: 'نسخة PDF للطباعة', onClick: () => alert('جاري تجهيز الفاتورة للتحميل...') },
-                    { icon: 'description', title: 'السجل الطبي', desc: 'تجهيز التقارير السابقة', link: '/medical-records' },
-                    { icon: 'support_agent', title: 'الدعم الفني', desc: 'تواصل معنا 24/7', onClick: () => alert('سيتم توجيهك لخدمة العملاء...') },
+                    {
+                        icon: 'download',
+                        title: 'تحميل الفاتورة',
+                        desc: 'نسخة PDF للطباعة',
+                        onClick: () => window.print()
+                    },
+                    {
+                        icon: 'description',
+                        title: 'السجل الطبي',
+                        desc: 'تجهيز التقارير السابقة',
+                        link: '/medical-records'
+                    },
+                    {
+                        icon: 'support_agent',
+                        title: 'الدعم الفني',
+                        desc: 'تواصل معنا عبر واتساب',
+                        onClick: () => window.open('https://wa.me/22212345678', '_blank')
+                    },
                 ].map(item => (
                     item.link ? (
                         <Link href={item.link} key={item.title} className="card" style={{ textAlign: 'center', cursor: 'pointer', display: 'block' }}>

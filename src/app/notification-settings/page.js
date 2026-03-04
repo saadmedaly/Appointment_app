@@ -1,22 +1,35 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
 
 export default function NotificationSettings() {
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
     return (
         <div className="app-layout">
-            <aside className="sidebar">
+            <div
+                className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
+                onClick={() => setIsSidebarOpen(false)}
+            ></div>
+
+            <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
                 <div className="sidebar-logo"><h2>بوابة الرعاية عن بعد</h2></div>
                 <nav className="sidebar-nav">
                     <Link href="/" className="nav-item"><span className="material-symbols-outlined">dashboard</span>لوحة التحكم</Link>
-                    <a href="#" className="nav-item"><span className="material-symbols-outlined">calendar_today</span>المواعيد</a>
+                    <Link href="/appointments" className="nav-item"><span className="material-symbols-outlined">calendar_today</span>المواعيد</Link>
                     <Link href="/messages" className="nav-item"><span className="material-symbols-outlined">chat</span>الرسائل</Link>
                     <Link href="/medical-records" className="nav-item"><span className="material-symbols-outlined">description</span>السجلات</Link>
-                    <a href="#" className="nav-item active"><span className="material-symbols-outlined">settings</span>الإعدادات</a>
+                    <Link href="/notification-settings" className="nav-item active"><span className="material-symbols-outlined">settings</span>الإعدادات</Link>
                 </nav>
             </aside>
             <main className="main-content">
                 <div className="topbar">
-                    <div className="topbar-left"><h1>إعدادات التنبيهات</h1></div>
+                    <div className="topbar-left">
+                        <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+                            <span className="material-symbols-outlined">menu</span>
+                        </button>
+                        <h1>إعدادات التنبيهات</h1>
+                    </div>
                 </div>
                 <div className="page-container">
                     <p style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>اختر كيف ومتى تود استلام التنبيهات المتعلقة برعايتك الصحية.</p>

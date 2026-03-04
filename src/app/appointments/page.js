@@ -2,8 +2,15 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
+import { useLanguage } from "@/lib/LanguageContext";
+import { translations } from "@/lib/translations";
 
 export default function AppointmentsPage() {
+    const { lang } = useLanguage();
+    const t = translations[lang];
+    const ta = t.patientAppointments;
+    const tc = t.common;
+
     const [activeTab, setActiveTab] = useState("upcoming");
     const [appointments, setAppointments] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -37,15 +44,15 @@ export default function AppointmentsPage() {
 
                     return {
                         id: apt.id,
-                        doctorName: apt.doctors?.full_name || "طبيب",
-                        specialty: apt.doctors?.specialty || "عام",
-                        date: dDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }),
-                        time: dDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
-                        type: "استشارة فيديو",
-                        status: apt.status === 'confirmed' ? 'مؤكد' : apt.status === 'completed' ? 'مكتمل' : apt.status === 'cancelled' ? 'ملغي' : 'قيد الانتظار',
+                        doctorName: apt.doctors?.full_name || (lang === 'ar' ? "طبيب" : "Médecin"),
+                        specialty: apt.doctors?.specialty || (lang === 'ar' ? "عام" : "Généraliste"),
+                        date: dDate.toLocaleDateString(lang === 'ar' ? 'ar-SA' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }),
+                        time: dDate.toLocaleTimeString(lang === 'ar' ? 'ar-SA' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }),
+                        type: ta.videoConsultation,
+                        status: apt.status,
                         avatar: apt.doctors?.avatar_url || "/images/doctor-female-1.png",
                         price: Number(apt.payment_amount) || apt.doctors?.consultation_fee || 0,
-                        currency: apt.currency || 'أوقية',
+                        currency: lang === 'ar' ? 'د.ج' : 'DA',
                         isUpcoming: dDate >= now || isToday
                     };
                 });
@@ -54,21 +61,28 @@ export default function AppointmentsPage() {
             setLoading(false);
         };
         fetchAppointments();
-    }, []);
+    }, [lang]);
 
     const upcomingAppointments = appointments.filter(a => a.isUpcoming);
     const pastAppointments = appointments.filter(a => !a.isUpcoming);
 
     const activeList = activeTab === "upcoming" ? upcomingAppointments : pastAppointments;
 
+    const getStatusText = (status) => {
+        if (status === 'confirmed') return t.admin.confirmed;
+        if (status === 'completed') return t.admin.completed;
+        if (status === 'cancelled') return t.admin.cancelled;
+        return t.admin.pending;
+    };
+
     const getStatusBadge = (status) => {
         const statusConfig = {
-            "مؤكد": { bg: "var(--success-light)", color: "var(--success)" },
-            "قيد الانتظار": { bg: "var(--warning-light)", color: "var(--warning)" },
-            "مكتمل": { bg: "var(--info-light)", color: "var(--info)" },
-            "ملغي": { bg: "var(--danger-light)", color: "var(--danger)" }
+            "confirmed": { bg: "var(--success-light)", color: "var(--success)" },
+            "pending": { bg: "var(--warning-light)", color: "var(--warning)" },
+            "completed": { bg: "var(--info-light)", color: "var(--info)" },
+            "cancelled": { bg: "var(--danger-light)", color: "var(--danger)" }
         };
-        const config = statusConfig[status] || statusConfig["قيد الانتظار"];
+        const config = statusConfig[status] || statusConfig["pending"];
         return (
             <span style={{
                 background: config.bg,
@@ -78,36 +92,32 @@ export default function AppointmentsPage() {
                 fontSize: 12,
                 fontWeight: 600
             }}>
-                {status}
+                {getStatusText(status)}
             </span>
         );
     };
 
     return (
         <div className="app-layout">
-            {/* Sidebar Backdrop */}
             <div
                 className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
                 onClick={() => setIsSidebarOpen(false)}
             ></div>
 
             <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
-                <div className="sidebar-logo"><h2>تلي هيلث</h2></div>
+                <div className="sidebar-logo"><h2>{lang === 'ar' ? 'تـيـلي هـيـلث' : 'TeleHealth'}</h2></div>
                 <nav className="sidebar-nav">
                     <Link href="/" className="nav-item">
-                        <span className="material-symbols-outlined">home</span>الرئيسية
+                        <span className="material-symbols-outlined">home</span>{t.auth.home}
                     </Link>
                     <Link href="/doctors" className="nav-item">
-                        <span className="material-symbols-outlined">search</span>البحث عن أطباء
+                        <span className="material-symbols-outlined">search</span>{t.home.findDoctor}
                     </Link>
                     <Link href="/appointments" className="nav-item active">
-                        <span className="material-symbols-outlined">calendar_today</span>مواعيدي
+                        <span className="material-symbols-outlined">calendar_today</span>{tc.appointments}
                     </Link>
-                    <Link href="/medical-records" className="nav-item">
-                        <span className="material-symbols-outlined">description</span>السجلات الطبية
-                    </Link>
-                    <Link href="/messages" className="nav-item">
-                        <span className="material-symbols-outlined">chat</span>الرسائل
+                    <Link href="/profile" className="nav-item">
+                        <span className="material-symbols-outlined">person</span>{tc.profile}
                     </Link>
                 </nav>
             </aside>
@@ -118,26 +128,25 @@ export default function AppointmentsPage() {
                         <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
                             <span className="material-symbols-outlined">menu</span>
                         </button>
-                        <div className="breadcrumb">
-                            <Link href="/">الرئيسية</Link>
+                        <div className="breadcrumb" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                            <Link href="/" style={{ color: 'var(--text-muted)' }}>{t.auth.home}</Link>
                             <span className="separator">/</span>
-                            <span className="current">مواعيدي</span>
+                            <span className="current" style={{ fontWeight: 600 }}>{tc.appointments}</span>
                         </div>
                     </div>
                     <div className="topbar-right">
                         <Link href="/doctors" className="btn btn-primary">
                             <span className="material-symbols-outlined" style={{ fontSize: 16 }}>add</span>
-                            حجز موعد جديد
+                            {ta.bookNew}
                         </Link>
                     </div>
                 </div>
 
-                <div className="page-container">
-                    {/* Stats Cards */}
+                <div className="page-container" style={{ textAlign: 'start' }}>
                     <div className="stats-grid" style={{ marginBottom: 24 }}>
                         <div className="stat-card">
                             <div className="stat-info">
-                                <h4>المواعيد القادمة</h4>
+                                <h4>{ta.upcoming}</h4>
                                 <p className="stat-value" style={{ color: 'var(--primary)' }}>{upcomingAppointments.length}</p>
                             </div>
                             <div className="stat-icon blue">
@@ -146,9 +155,9 @@ export default function AppointmentsPage() {
                         </div>
                         <div className="stat-card">
                             <div className="stat-info">
-                                <h4>المواعيد المكتملة</h4>
+                                <h4>{ta.completed}</h4>
                                 <p className="stat-value" style={{ color: 'var(--success)' }}>
-                                    {pastAppointments.filter(a => a.status === "مكتمل").length}
+                                    {pastAppointments.filter(a => a.status === "completed").length}
                                 </p>
                             </div>
                             <div className="stat-icon green">
@@ -157,9 +166,9 @@ export default function AppointmentsPage() {
                         </div>
                         <div className="stat-card">
                             <div className="stat-info">
-                                <h4>المواعيد الملغية</h4>
+                                <h4>{ta.cancelled}</h4>
                                 <p className="stat-value" style={{ color: 'var(--danger)' }}>
-                                    {pastAppointments.filter(a => a.status === "ملغي").length}
+                                    {pastAppointments.filter(a => a.status === "cancelled").length}
                                 </p>
                             </div>
                             <div className="stat-icon red">
@@ -168,9 +177,9 @@ export default function AppointmentsPage() {
                         </div>
                         <div className="stat-card">
                             <div className="stat-info">
-                                <h4>إجمالي الإنفاق</h4>
-                                <p className="stat-value" style={{ color: 'var(--text-primary)' }}>
-                                    {pastAppointments.filter(a => a.status === "مكتمل").reduce((sum, a) => sum + a.price, 0)} {appointments[0]?.currency || "أوقية"}
+                                <h4>{ta.totalSpending}</h4>
+                                <p className="stat-value">
+                                    {pastAppointments.filter(a => a.status === "completed").reduce((sum, a) => sum + a.price, 0)} {lang === 'ar' ? 'د.ج' : 'DA'}
                                 </p>
                             </div>
                             <div className="stat-icon orange">
@@ -179,10 +188,9 @@ export default function AppointmentsPage() {
                         </div>
                     </div>
 
-                    {/* Tabs */}
                     <div className="card">
-                        <div style={{ borderBottom: '2px solid var(--border-light)', marginBottom: 20 }}>
-                            <div style={{ display: 'flex', gap: 32 }}>
+                        <div className="tabs-container" style={{ borderBottom: '2px solid var(--border-light)', marginBottom: 20 }}>
+                            <div style={{ display: 'flex', gap: 32, whiteSpace: 'nowrap' }}>
                                 <button
                                     onClick={() => setActiveTab("upcoming")}
                                     style={{
@@ -192,11 +200,11 @@ export default function AppointmentsPage() {
                                         fontSize: 14,
                                         color: activeTab === "upcoming" ? 'var(--primary)' : 'var(--text-secondary)',
                                         borderBottom: activeTab === "upcoming" ? '2px solid var(--primary)' : '2px solid transparent',
-                                        marginBottom: -2,
-                                        transition: 'all 0.2s'
+                                        transition: 'all 0.2s',
+                                        cursor: 'pointer'
                                     }}
                                 >
-                                    المواعيد القادمة ({upcomingAppointments.length})
+                                    {ta.upcoming} ({upcomingAppointments.length})
                                 </button>
                                 <button
                                     onClick={() => setActiveTab("past")}
@@ -207,31 +215,30 @@ export default function AppointmentsPage() {
                                         fontSize: 14,
                                         color: activeTab === "past" ? 'var(--primary)' : 'var(--text-secondary)',
                                         borderBottom: activeTab === "past" ? '2px solid var(--primary)' : '2px solid transparent',
-                                        marginBottom: -2,
-                                        transition: 'all 0.2s'
+                                        transition: 'all 0.2s',
+                                        cursor: 'pointer'
                                     }}
                                 >
-                                    المواعيد السابقة ({pastAppointments.length})
+                                    {ta.past} ({pastAppointments.length})
                                 </button>
                             </div>
                         </div>
 
-                        {/* Appointments List */}
                         {loading ? (
-                            <div style={{ padding: 40, textAlign: "center" }}>جاري تحميل المواعيد...</div>
+                            <div style={{ padding: 40, textAlign: "center" }}>{ta.loadingAppointments}</div>
                         ) : activeList.length === 0 ? (
                             <div style={{ textAlign: 'center', padding: '60px 20px' }}>
                                 <span className="material-symbols-outlined" style={{ fontSize: 64, color: 'var(--text-muted)', opacity: 0.5 }}>
                                     event_busy
                                 </span>
                                 <h3 style={{ marginTop: 16, fontSize: 18, fontWeight: 600, color: 'var(--text-secondary)' }}>
-                                    لا توجد مواعيد
+                                    {ta.noAppointments}
                                 </h3>
                                 <p style={{ color: 'var(--text-muted)', fontSize: 14, marginTop: 8 }}>
-                                    لم تقم بحجز أي مواعيد بعد
+                                    {ta.noAppointmentsDesc}
                                 </p>
                                 <Link href="/doctors" className="btn btn-primary" style={{ marginTop: 20 }}>
-                                    احجز موعد الآن
+                                    {ta.bookNew}
                                 </Link>
                             </div>
                         ) : (
@@ -239,6 +246,7 @@ export default function AppointmentsPage() {
                                 {activeList.map(appointment => (
                                     <div
                                         key={appointment.id}
+                                        className="appointment-item"
                                         style={{
                                             display: 'flex',
                                             gap: 16,
@@ -271,7 +279,7 @@ export default function AppointmentsPage() {
                                                 {getStatusBadge(appointment.status)}
                                             </div>
 
-                                            <div style={{ display: 'flex', gap: 24, marginBottom: 12, fontSize: 13 }}>
+                                            <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginBottom: 12, fontSize: 13 }}>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)' }}>
                                                     <span className="material-symbols-outlined" style={{ fontSize: 16 }}>calendar_today</span>
                                                     {appointment.date}
@@ -281,14 +289,12 @@ export default function AppointmentsPage() {
                                                     {appointment.time}
                                                 </div>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)' }}>
-                                                    <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                                                        {appointment.type === "استشارة فيديو" ? "videocam" : "local_hospital"}
-                                                    </span>
+                                                    <span className="material-symbols-outlined" style={{ fontSize: 16 }}>videocam</span>
                                                     {appointment.type}
                                                 </div>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)' }}>
                                                     <span className="material-symbols-outlined" style={{ fontSize: 16 }}>payments</span>
-                                                    {appointment.price} أوقية
+                                                    {appointment.price} {lang === 'ar' ? 'د.ج' : 'DA'}
                                                 </div>
                                             </div>
 
@@ -297,20 +303,22 @@ export default function AppointmentsPage() {
                                                     <>
                                                         <Link href={`/messages?doctor=${appointment.id}`} className="btn btn-outline btn-sm">
                                                             <span className="material-symbols-outlined" style={{ fontSize: 14 }}>chat</span>
-                                                            مراسلة الطبيب
+                                                            {ta.messageDoctor}
                                                         </Link>
-                                                        <button className="btn btn-outline btn-sm" style={{ color: 'var(--danger)' }}>
-                                                            إلغاء الموعد
+                                                        <button
+                                                            className="btn btn-outline btn-sm"
+                                                            style={{ color: 'var(--danger)' }}
+                                                            onClick={() => confirm(ta.confirmCancel)}
+                                                        >
+                                                            {ta.cancelAppointment}
                                                         </button>
                                                     </>
                                                 )}
-                                                {activeTab === "past" && appointment.status === "مكتمل" && (
-                                                    <>
-                                                        <Link href={`/rating?appointment=${appointment.id}`} className="btn btn-outline btn-sm">
-                                                            <span className="material-symbols-outlined" style={{ fontSize: 14 }}>star</span>
-                                                            تقييم الطبيب
-                                                        </Link>
-                                                    </>
+                                                {activeTab === "past" && appointment.status === "completed" && (
+                                                    <Link href={`/rating?appointment=${appointment.id}`} className="btn btn-outline btn-sm">
+                                                        <span className="material-symbols-outlined" style={{ fontSize: 14 }}>star</span>
+                                                        {ta.rateDoctor}
+                                                    </Link>
                                                 )}
                                             </div>
                                         </div>

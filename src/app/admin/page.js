@@ -1,12 +1,21 @@
 "use client";
-import Link from "next/link";
 import { useState, useEffect } from "react";
-import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { supabase } from "@/lib/supabase";
+import { useLanguage } from "@/lib/LanguageContext";
+import { translations } from "@/lib/translations";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export default function AdminDashboard() {
+    const { lang } = useLanguage();
+    const t = translations[lang];
+    const ta = t.admin;
+    const tc = t.common;
+
     const [adminUser, setAdminUser] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const router = useRouter();
 
     const [stats, setStats] = useState({
@@ -18,6 +27,7 @@ export default function AdminDashboard() {
 
     const [recentActivities, setRecentActivities] = useState([]);
     const [specialtyDist, setSpecialtyDist] = useState([]);
+    const [growthData, setGrowthData] = useState([]);
 
     useEffect(() => {
         const fetchAllData = async () => {
@@ -42,13 +52,17 @@ export default function AdminDashboard() {
                 { count: doctorCount },
                 { count: appCount },
                 { data: appRevenueData },
-                { data: specialtyData }
+                { data: specialtyData },
+                { data: rawUserData },
+                { data: rawDocData }
             ] = await Promise.all([
                 supabase.from('users').select('*', { count: 'exact', head: true }),
                 supabase.from('doctors').select('*', { count: 'exact', head: true }),
                 supabase.from('appointments').select('*', { count: 'exact', head: true }),
                 supabase.from('appointments').select('payment_amount, doctors(consultation_fee)').not('payment_amount', 'is', null),
-                supabase.from('doctors').select('specialty')
+                supabase.from('doctors').select('specialty'),
+                supabase.from('users').select('created_at'),
+                supabase.from('doctors').select('created_at')
             ]);
 
             const revenue = appRevenueData?.reduce((acc, curr) => acc + (Number(curr.payment_amount) || curr.doctors?.consultation_fee || 0), 0) || 0;
@@ -60,9 +74,37 @@ export default function AdminDashboard() {
                 monthlyRevenue: revenue
             });
 
+            // Process Growth Data (Last 6 Months)
+            const monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+            const monthsFr = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
+            const months = lang === 'ar' ? monthsAr : monthsFr;
+
+            const last6Months = [];
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date();
+                // Ensure date is set to first of month to avoid issues with different length months
+                d.setDate(1);
+                d.setMonth(d.getMonth() - i);
+                last6Months.push({ month: d.getMonth(), year: d.getFullYear(), users: 0, doctors: 0, label: months[d.getMonth()] });
+            }
+
+            rawUserData?.forEach(u => {
+                const ud = new Date(u.created_at);
+                const match = last6Months.find(m => m.month === ud.getMonth() && m.year === ud.getFullYear());
+                if (match) match.users++;
+            });
+
+            rawDocData?.forEach(d => {
+                const dd = new Date(d.created_at);
+                const match = last6Months.find(m => m.month === dd.getMonth() && m.year === dd.getFullYear());
+                if (match) match.doctors++;
+            });
+
+            setGrowthData(last6Months);
+
             // Process Specialties for Chart
             const specialtyCounts = specialtyData?.reduce((acc, curr) => {
-                const s = curr.specialty || 'أخرى';
+                const s = curr.specialty || (lang === 'ar' ? 'أخرى' : 'Autre');
                 acc[s] = (acc[s] || 0) + 1;
                 return acc;
             }, {});
@@ -91,14 +133,14 @@ export default function AdminDashboard() {
                 icon: 'person_add',
                 color: 'var(--success)',
                 bg: 'var(--success-light)',
-                text: `انضم د. ${d.full_name} كطبيب جديد (${d.specialty})`,
+                text: lang === 'ar' ? `انضم د. ${d.full_name} كطبيب جديد (${d.specialty})` : `Dr. ${d.full_name} a rejoint (${d.specialty})`,
                 time: formatDate(d.created_at)
             }));
             newAppointments?.forEach(a => activities.push({
                 icon: 'event',
                 color: 'var(--warning)',
                 bg: 'var(--warning-light)',
-                text: `تم حجز موعد جديد: ${a.users?.full_name || 'مريض'} مع د. ${a.doctors?.full_name || 'طبيب'}`,
+                text: lang === 'ar' ? `تم حجز موعد جديد: ${a.users?.full_name || 'مريض'} مع د. ${a.doctors?.full_name || 'طبيب'}` : `Nouveau RDV: ${a.users?.full_name || 'Patient'} avec Dr. ${a.doctors?.full_name || 'Médecin'}`,
                 time: formatDate(a.appointment_time)
             }));
 
@@ -106,15 +148,15 @@ export default function AdminDashboard() {
             setLoading(false);
         };
         fetchAllData();
-    }, [router]);
+    }, [router, lang]);
 
     const formatDate = (dateStr) => {
         const d = new Date(dateStr);
         const now = new Date();
         const diff = Math.floor((now - d) / 60000); // mins
-        if (diff < 60) return `${diff} دقيقة`;
-        if (diff < 1440) return `${Math.floor(diff / 60)} ساعة`;
-        return d.toLocaleDateString('ar-SA');
+        if (diff < 60) return lang === 'ar' ? `${diff} دقيقة` : `${diff} min`;
+        if (diff < 1440) return lang === 'ar' ? `${Math.floor(diff / 60)} ساعة` : `${Math.floor(diff / 60)} h`;
+        return d.toLocaleDateString(lang === 'ar' ? 'ar-SA' : 'fr-FR');
     };
 
     const handleLogout = async () => {
@@ -122,173 +164,185 @@ export default function AdminDashboard() {
         router.push('/login');
     };
 
-    if (loading) return <div style={{ padding: 40, textAlign: 'center' }}>جاري التحميل...</div>;
+    if (loading) return <div style={{ padding: 40, textAlign: 'center' }}>{tc.loading}</div>;
 
     const colors = ['var(--primary)', 'var(--success)', 'var(--warning)', 'var(--danger)', '#8b5cf6'];
 
     return (
         <div className="app-layout">
-            <aside className="sidebar" dir="rtl">
+            <div
+                className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
+                onClick={() => setIsSidebarOpen(false)}
+            ></div>
+
+            <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
                 <div className="sidebar-logo">
-                    <h2>مدير المنصة</h2>
-                    <span>لوحة التحكم الطبية</span>
+                    <h2>{ta.platformManager}</h2>
+                    <span>{ta.medicalControlPanel}</span>
                 </div>
                 <nav className="sidebar-nav">
                     <Link href="/admin" className="nav-item active">
                         <span className="material-symbols-outlined">dashboard</span>
-                        لوحة القيادة
+                        {ta.dashboard}
                     </Link>
                     <Link href="/admin/users" className="nav-item">
                         <span className="material-symbols-outlined">group</span>
-                        المستخدمين
+                        {ta.users}
                     </Link>
                     <Link href="/admin/doctors" className="nav-item">
                         <span className="material-symbols-outlined">stethoscope</span>
-                        الأطباء
+                        {ta.doctors}
                     </Link>
                     <Link href="/admin/appointments" className="nav-item">
                         <span className="material-symbols-outlined">event</span>
-                        المواعيد
+                        {ta.appointments}
                     </Link>
                     <Link href="/admin/revenue" className="nav-item">
                         <span className="material-symbols-outlined">payments</span>
-                        المدفوعات
+                        {ta.payments}
                     </Link>
                 </nav>
                 <div className="sidebar-user" style={{ borderTop: '1px solid var(--border)', paddingTop: 16, marginTop: 'auto' }}>
                     <div className="avatar" style={{ background: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                        {adminUser?.full_name ? adminUser.full_name.charAt(0) : "أ"}
+                        {adminUser?.full_name ? adminUser.full_name.charAt(0) : "A"}
                     </div>
                     <div className="user-info">
-                        <h4>{adminUser?.full_name || "مدير النظام"}</h4>
-                        <p>المشرف العام</p>
+                        <h4>{adminUser?.full_name || tc.admin}</h4>
+                        <p>{ta.platformManager}</p>
                     </div>
                 </div>
-                <button onClick={handleLogout} className="nav-item" style={{ background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'right', marginTop: 16, width: '100%' }}>
+                <button onClick={handleLogout} className="nav-item" style={{ background: 'transparent', border: 'none', cursor: 'pointer', textAlign: lang === 'ar' ? 'right' : 'left', marginTop: 16, width: '100%' }}>
                     <span className="material-symbols-outlined">logout</span>
-                    تسجيل الخروج
+                    {tc.logout}
                 </button>
             </aside>
 
             <main className="main-content">
                 <div className="topbar">
-                    <div className="topbar-left"><h1>نظرة عامة على النظام</h1></div>
+                    <div className="topbar-left">
+                        <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+                            <span className="material-symbols-outlined">menu</span>
+                        </button>
+                        <h1>{ta.systemOverview}</h1>
+                    </div>
                     <div className="topbar-right">
+                        <LanguageSwitcher />
                         <button className="icon-btn"><span className="material-symbols-outlined">notifications</span><span className="badge"></span></button>
                     </div>
                 </div>
 
-                <div className="page-container">
-                    <p style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>متابعة الأداء الحي لمنصة الاستشارات الطبية</p>
+                <div className="page-container" style={{ textAlign: 'start' }}>
+                    <p style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>{ta.performanceMonitor}</p>
 
                     <div className="stats-grid">
                         <div className="stat-card">
                             <div className="stat-info">
-                                <h4>إجمالي المسجلين</h4>
-                                <div className="stat-value">{stats.totalUsers.toLocaleString()}</div>
-                                <div className="stat-change positive">
-                                    <span className="material-symbols-outlined" style={{ fontSize: 14 }}>trending_up</span>
-                                    بناءً على السجلات الفعلية
-                                </div>
+                                <h4>{ta.totalRegistered}</h4>
+                                <div className="value">{stats.totalUsers.toLocaleString(lang === 'ar' ? 'ar-SA' : 'fr-FR')}</div>
+                                <div className="trend up"><span className="material-symbols-outlined">trending_up</span> +12%</div>
                             </div>
                             <div className="stat-icon blue"><span className="material-symbols-outlined">group</span></div>
                         </div>
                         <div className="stat-card">
                             <div className="stat-info">
-                                <h4>الأطباء النشطون</h4>
-                                <div className="stat-value">{stats.totalDoctors}</div>
-                                <div className="stat-change positive">
-                                    <span className="material-symbols-outlined" style={{ fontSize: 14 }}>trending_up</span>
-                                    الكادر الطبي المسجل
-                                </div>
+                                <h4>{ta.activeDoctors}</h4>
+                                <div className="value">{stats.totalDoctors.toLocaleString(lang === 'ar' ? 'ar-SA' : 'fr-FR')}</div>
+                                <div className="trend up"><span className="material-symbols-outlined">trending_up</span> +5%</div>
                             </div>
                             <div className="stat-icon green"><span className="material-symbols-outlined">stethoscope</span></div>
                         </div>
                         <div className="stat-card">
                             <div className="stat-info">
-                                <h4>إجمالي المواعيد</h4>
-                                <div className="stat-value">{stats.totalConsultations}</div>
-                                <div className="stat-change positive">
-                                    <span className="material-symbols-outlined" style={{ fontSize: 14 }}>trending_up</span>
-                                    استشارات محجوزة
-                                </div>
+                                <h4>{ta.totalAppointments}</h4>
+                                <div className="value">{stats.totalConsultations.toLocaleString(lang === 'ar' ? 'ar-SA' : 'fr-FR')}</div>
+                                <div className="trend down"><span className="material-symbols-outlined">trending_down</span> -2%</div>
                             </div>
-                            <div className="stat-icon orange"><span className="material-symbols-outlined">video_call</span></div>
+                            <div className="stat-icon orange"><span className="material-symbols-outlined">event</span></div>
                         </div>
                         <div className="stat-card">
                             <div className="stat-info">
-                                <h4>الإيرادات</h4>
-                                <div className="stat-value">{stats.monthlyRevenue.toLocaleString()} MRU</div>
-                                <div className="stat-change positive">
-                                    <span className="material-symbols-outlined" style={{ fontSize: 14 }}>trending_up</span>
-                                    المدفوعات المؤكدة
-                                </div>
+                                <h4>{ta.revenue}</h4>
+                                <div className="value">{stats.monthlyRevenue.toLocaleString(lang === 'ar' ? 'ar-SA' : 'fr-FR')} {lang === 'ar' ? 'د.ج' : 'DA'}</div>
+                                <div className="trend up"><span className="material-symbols-outlined">trending_up</span> +24%</div>
                             </div>
-                            <div className="stat-icon blue"><span className="material-symbols-outlined">payments</span></div>
+                            <div className="stat-icon purple"><span className="material-symbols-outlined">payments</span></div>
                         </div>
                     </div>
 
-                    <div className="grid-2" style={{ marginBottom: 24 }}>
+                    <div className="grid-2">
                         <div className="card">
-                            <div className="card-header"><h3>نمو التسجيل</h3></div>
-                            <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 16 }}>معدل نمو قاعدة البيانات للأطباء والمرضى</p>
-                            <div style={{ height: 200, background: 'var(--bg)', borderRadius: 'var(--radius)', display: 'flex', alignItems: 'flex-end', padding: '16px', gap: 8 }}>
-                                {[40, 55, 45, 60, 50, 65, 70, 85, 75, 90, 80, 95].map((h, i) => (
-                                    <div key={i} style={{ flex: 1, display: 'flex', gap: 2, alignItems: 'flex-end', height: '100%' }}>
-                                        <div style={{ flex: 1, height: `${h}%`, background: 'var(--primary)', borderRadius: '4px 4px 0 0', opacity: 0.7 }}></div>
-                                        <div style={{ flex: 1, height: `${h * 0.6}%`, background: 'var(--success)', borderRadius: '4px 4px 0 0', opacity: 0.7 }}></div>
+                            <div className="card-header">
+                                <h3>{ta.registrationGrowth}</h3>
+                            </div>
+                            <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginBottom: 20 }}>{ta.growthDesc}</p>
+                            <div style={{ height: 200, display: 'flex', alignItems: 'flex-end', gap: 12, paddingBottom: 25, position: 'relative' }}>
+                                {growthData.map((d, i) => {
+                                    const maxVal = Math.max(...growthData.map(x => Math.max(x.users, x.doctors)), 1);
+                                    const userH = (d.users / maxVal) * 150;
+                                    const docH = (d.doctors / maxVal) * 150;
+                                    return (
+                                        <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                                            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 2, width: '100%', justifyContent: 'center' }}>
+                                                <div title={lang === 'ar' ? `مرضى: ${d.users}` : `Patients: ${d.users}`} style={{ width: 8, height: userH, background: 'var(--primary)', borderRadius: '4px 4px 0 0', minHeight: 4 }}></div>
+                                                <div title={lang === 'ar' ? `أطباء: ${d.doctors}` : `Médecins: ${d.doctors}`} style={{ width: 8, height: docH, background: 'var(--success)', borderRadius: '4px 4px 0 0', minHeight: 4 }}></div>
+                                            </div>
+                                            <span style={{ fontSize: 10, color: 'var(--text-secondary)', position: 'absolute', bottom: 0 }}>{d.label}</span>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                            <div style={{ display: 'flex', gap: 16, marginTop: 12, justifyContent: 'center' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
+                                    <div style={{ width: 8, height: 8, borderRadius: 2, background: 'var(--primary)' }}></div> {tc.patient}
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
+                                    <div style={{ width: 8, height: 8, borderRadius: 2, background: 'var(--success)' }}></div> {tc.doctor}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="card">
+                            <div className="card-header">
+                                <h3>{ta.appointmentsBySpecialty}</h3>
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 16 }}>
+                                {specialtyDist.map((item, i) => (
+                                    <div key={i}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, fontSize: 13 }}>
+                                            <span>{item.label}</span>
+                                            <span style={{ fontWeight: 600 }}>{item.pct}</span>
+                                        </div>
+                                        <div style={{ height: 6, background: 'var(--bg-secondary)', borderRadius: 3, overflow: 'hidden' }}>
+                                            <div style={{ width: item.pct, height: '100%', background: colors[i % colors.length], borderRadius: 3 }}></div>
+                                        </div>
                                     </div>
                                 ))}
                             </div>
-                            <div style={{ display: 'flex', gap: 16, marginTop: 12 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-secondary)' }}>
-                                    <div style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--primary)' }}></div>
-                                    مرضى
-                                </div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-secondary)' }}>
-                                    <div style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--success)' }}></div>
-                                    أطباء
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="card">
-                            <div className="card-header"><h3>المواعيد حسب التخصص</h3></div>
-                            <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-                                <div style={{ width: 160, height: 160, borderRadius: '50%', background: `conic-gradient(${specialtyDist.map((item, i) => `${colors[i]} 0 ${parseInt(item.pct)}%`).join(', ')})`, position: 'relative' }}>
-                                    <div style={{ position: 'absolute', inset: 30, borderRadius: '50%', background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
-                                        <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>التنوع</p>
-                                        <p style={{ fontSize: 18, fontWeight: 800 }}>{specialtyDist.length}</p>
-                                    </div>
-                                </div>
-                                <div style={{ flex: 1 }}>
-                                    {specialtyDist.map((item, i) => (
-                                        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                                            <div style={{ width: 10, height: 10, borderRadius: 3, background: colors[i] }}></div>
-                                            <span style={{ fontSize: 13, flex: 1 }}>{item.label}</span>
-                                            <span style={{ fontSize: 13, fontWeight: 600 }}>{item.count}</span>
-                                        </div>
-                                    ))}
-                                    {specialtyDist.length === 0 && <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>لا توجد بيانات متاحة</p>}
-                                </div>
-                            </div>
                         </div>
                     </div>
 
-                    <div className="card">
-                        <div className="card-header"><h3>أحدث النشاطات الحقيقية</h3></div>
-                        {recentActivities.map((item, i) => (
-                            <div key={i} className="notification-item">
-                                <div className="notif-icon" style={{ background: item.bg, color: item.color }}>
-                                    <span className="material-symbols-outlined">{item.icon}</span>
-                                </div>
-                                <div className="notif-content"><p>{item.text}</p></div>
-                                <span className="notif-time">{item.time}</span>
-                            </div>
-                        ))}
-                        {recentActivities.length === 0 && (
-                            <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)' }}>لا توجد نشاطات مؤخراً</div>
-                        )}
+                    <div className="card" style={{ marginTop: 24 }}>
+                        <div className="card-header">
+                            <h3>{ta.recentActivities}</h3>
+                            <button className="btn btn-outline btn-sm">{tc.viewAll}</button>
+                        </div>
+                        <div className="activity-list" style={{ marginTop: 16 }}>
+                            {recentActivities.length === 0 ? (
+                                <p style={{ textAlign: "center", padding: 20, color: "var(--text-secondary)" }}>{ta.noActivities}</p>
+                            ) : (
+                                recentActivities.map((act, i) => (
+                                    <div key={i} className="activity-item" style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px 0', borderBottom: i === recentActivities.length - 1 ? 'none' : '1px solid var(--border)' }}>
+                                        <div style={{ width: 36, height: 36, borderRadius: 10, background: act.bg, color: act.color, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                            <span className="material-symbols-outlined" style={{ fontSize: 20 }}>{act.icon}</span>
+                                        </div>
+                                        <div style={{ flex: 1 }}>
+                                            <p style={{ fontSize: 14, fontWeight: 500 }}>{act.text}</p>
+                                            <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{act.time}</p>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
                     </div>
                 </div>
             </main>

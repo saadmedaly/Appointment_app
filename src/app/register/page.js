@@ -3,8 +3,16 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { useLanguage } from "@/lib/LanguageContext";
+import { translations } from "@/lib/translations";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export default function RegisterPage() {
+    const { lang } = useLanguage();
+    const t = translations[lang];
+    const ta = t.auth;
+    const tc = t.common;
+
     const router = useRouter();
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
@@ -24,7 +32,6 @@ export default function RegisterPage() {
         try {
             const fullName = `${firstName} ${lastName}`.trim();
 
-            // 1. Sign up directly using the client SDK
             const { data: authData, error: authError } = await supabase.auth.signUp({
                 email,
                 password,
@@ -44,14 +51,12 @@ export default function RegisterPage() {
 
             const userId = authData.user?.id;
             if (!userId) {
-                setError("حدث خطأ أثناء إنشاء الحساب");
+                setError(ta.errorOccurred);
                 return;
             }
 
-            // 2. Insert into the correct table based on role
             let tableName = 'users';
             if (role === 'doctor') tableName = 'doctors';
-            if (role === 'admin') tableName = 'admins';
 
             const insertData = {
                 id: userId,
@@ -60,16 +65,15 @@ export default function RegisterPage() {
                 role: role
             };
 
-            // Add specialty for doctors
             if (role === 'doctor') {
-                insertData.specialty = 'عام';
+                insertData.specialty = lang === 'ar' ? 'عام' : 'Généraliste';
             }
 
             const { error: dbError } = await supabase.from(tableName).upsert([insertData]);
 
             if (dbError) {
                 console.error("Database Insert Error:", dbError);
-                setError(`تم تفعيل الحساب ولكن فشل حفظ البيانات التكميلية: ${dbError.message}`);
+                setError(dbError.message);
                 return;
             }
 
@@ -80,7 +84,7 @@ export default function RegisterPage() {
 
         } catch (err) {
             console.error("Registration fatal error:", err);
-            setError("حدث خطأ غير متوقع");
+            setError(ta.errorOccurred);
         } finally {
             setLoading(false);
         }
@@ -88,32 +92,30 @@ export default function RegisterPage() {
 
     return (
         <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
-            {/* Header */}
             <header style={{ background: 'var(--white)', borderBottom: '1px solid var(--border)', padding: '16px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <h2 style={{ fontSize: 20, fontWeight: 800, color: 'var(--primary)' }}>تصل بالصحة (TeleHealth)</h2>
-                <nav style={{ display: 'flex', gap: 24 }}>
-                    <Link href="/" style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-secondary)' }}>الرئيسية</Link>
-                    <a href="#" style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-secondary)' }}>خدماتنا</a>
-                    <a href="#" style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-secondary)' }}>من نحن</a>
-                    <Link href="/login" className="btn btn-primary btn-sm">تسجيل الدخول</Link>
+                <h2 style={{ fontSize: 20, fontWeight: 800, color: 'var(--primary)' }}>TeleHub</h2>
+                <nav style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
+                    <Link href="/" style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-secondary)' }}>{ta.home}</Link>
+                    <a href="#" style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-secondary)' }}>{ta.services}</a>
+                    <LanguageSwitcher />
+                    <Link href="/login" className="btn btn-primary btn-sm">{ta.signIn}</Link>
                 </nav>
             </header>
 
             <div style={{ maxWidth: 720, margin: '0 auto', padding: '48px 32px' }}>
                 <div style={{ textAlign: 'center', marginBottom: 40 }}>
-                    <h1 style={{ fontSize: 28, fontWeight: 800, marginBottom: 12 }}>إنشاء حساب جديد</h1>
-                    <p style={{ color: 'var(--text-secondary)', fontSize: 15 }}>انضم إلى شبكة الرعاية الصحية المتقدمة لدينا اليوم.</p>
+                    <h1 style={{ fontSize: 28, fontWeight: 800, marginBottom: 12 }}>{ta.createAccount}</h1>
+                    <p style={{ color: 'var(--text-secondary)', fontSize: 15 }}>{ta.joinNetwork}</p>
                 </div>
 
-                {/* Stepper */}
-                <div className="stepper">
-                    <div className="step active">
-                        <div className="step-number">1</div>
-                        <span className="step-label">المعلومات الشخصية</span>
+                <div className="stepper" style={{ display: 'flex', justifyContent: 'center', marginBottom: 32 }}>
+                    <div className="step active" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <div className="step-number" style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>1</div>
+                        <span className="step-label" style={{ fontWeight: 600, fontSize: 14 }}>{ta.personalInfo}</span>
                     </div>
                 </div>
 
-                <form className="card" onSubmit={handleRegister}>
+                <form className="card" onSubmit={handleRegister} style={{ textAlign: 'start' }}>
                     {error && (
                         <div style={{ padding: '12px', background: '#fee2e2', color: '#dc2626', borderRadius: '4px', marginBottom: '16px', fontSize: '14px' }}>
                             {error}
@@ -121,82 +123,75 @@ export default function RegisterPage() {
                     )}
                     {success && (
                         <div style={{ padding: '12px', background: '#dcfce7', color: '#16a34a', borderRadius: '4px', marginBottom: '16px', fontSize: '14px' }}>
-                            تم إنشاء الحساب بنجاح! يتم توجيهك لصفحة الدخول...
+                            {ta.successRegister}
                         </div>
                     )}
 
-                    {/* Role Selection */}
                     <div style={{ marginBottom: 24 }}>
-                        <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 16 }}>هل أنت مريض أم طبيب؟</h3>
+                        <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 16 }}>{ta.areYouDoctorOrPatient}</h3>
                         <div style={{ display: 'flex', gap: 16 }}>
-                            <div onClick={() => setRole('patient')} style={{ flex: 1, padding: 20, border: role === 'patient' ? '2px solid var(--primary)' : '2px solid var(--border)', borderRadius: 'var(--radius)', background: role === 'patient' ? 'var(--primary-light)' : 'white', textAlign: 'center', cursor: 'pointer' }}>
+                            <div onClick={() => setRole('patient')} style={{ flex: 1, padding: 20, border: role === 'patient' ? '2px solid var(--primary)' : '2px solid var(--border)', borderRadius: 'var(--radius)', background: role === 'patient' ? 'var(--primary-light)' : 'white', textAlign: 'center', cursor: 'pointer', transition: 'all 0.2s' }}>
                                 <span className="material-symbols-outlined" style={{ fontSize: 32, color: role === 'patient' ? 'var(--primary)' : 'var(--text-secondary)', marginBottom: 8 }}>person</span>
-                                <h4 style={{ fontSize: 14, fontWeight: 700, color: role === 'patient' ? 'var(--primary)' : 'inherit' }}>مريض</h4>
-                                <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>ابحث واحجز مواعيد</p>
+                                <h4 style={{ fontSize: 14, fontWeight: 700, color: role === 'patient' ? 'var(--primary)' : 'inherit' }}>{tc.patient}</h4>
+                                <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>{ta.patientBenefit}</p>
                             </div>
-                            <div onClick={() => setRole('doctor')} style={{ flex: 1, padding: 20, border: role === 'doctor' ? '2px solid var(--primary)' : '2px solid var(--border)', borderRadius: 'var(--radius)', background: role === 'doctor' ? 'var(--primary-light)' : 'white', textAlign: 'center', cursor: 'pointer' }}>
+                            <div onClick={() => setRole('doctor')} style={{ flex: 1, padding: 20, border: role === 'doctor' ? '2px solid var(--primary)' : '2px solid var(--border)', borderRadius: 'var(--radius)', background: role === 'doctor' ? 'var(--primary-light)' : 'white', textAlign: 'center', cursor: 'pointer', transition: 'all 0.2s' }}>
                                 <span className="material-symbols-outlined" style={{ fontSize: 32, color: role === 'doctor' ? 'var(--primary)' : 'var(--text-secondary)', marginBottom: 8 }}>stethoscope</span>
-                                <h4 style={{ fontSize: 14, fontWeight: 700, color: role === 'doctor' ? 'var(--primary)' : 'inherit' }}>طبيب</h4>
-                                <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>قدم استشاراتك</p>
-                            </div>
-                            <div onClick={() => setRole('admin')} style={{ flex: 1, padding: 20, border: role === 'admin' ? '2px solid var(--primary)' : '2px solid var(--border)', borderRadius: 'var(--radius)', background: role === 'admin' ? 'var(--primary-light)' : 'white', textAlign: 'center', cursor: 'pointer' }}>
-                                <span className="material-symbols-outlined" style={{ fontSize: 32, color: role === 'admin' ? 'var(--primary)' : 'var(--text-secondary)', marginBottom: 8 }}>admin_panel_settings</span>
-                                <h4 style={{ fontSize: 14, fontWeight: 700, color: role === 'admin' ? 'var(--primary)' : 'inherit' }}>مسؤول</h4>
-                                <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>إدارة النظام</p>
+                                <h4 style={{ fontSize: 14, fontWeight: 700, color: role === 'doctor' ? 'var(--primary)' : 'inherit' }}>{tc.doctor}</h4>
+                                <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>{ta.doctorBenefit}</p>
                             </div>
                         </div>
                     </div>
 
-                    {/* Form Fields */}
-                    <div className="grid-2">
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                         <div className="form-group">
-                            <label className="form-label">الاسم الأول</label>
-                            <input className="form-input" type="text" placeholder="أدخل اسمك الأول" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
+                            <label className="form-label">{ta.firstName}</label>
+                            <input className="form-input" type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
                         </div>
                         <div className="form-group">
-                            <label className="form-label">اسم العائلة</label>
-                            <input className="form-input" type="text" placeholder="أدخل اسم العائلة" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
-                        </div>
-                    </div>
-                    <div className="grid-2">
-                        <div className="form-group">
-                            <label className="form-label">البريد الإلكتروني</label>
-                            <input className="form-input" type="email" placeholder="name@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
-                        </div>
-                        <div className="form-group">
-                            <label className="form-label">رقم الهاتف</label>
-                            <input className="form-input" type="tel" placeholder="+222 XX XX XX XX" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                            <label className="form-label">{ta.lastName}</label>
+                            <input className="form-input" type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
                         </div>
                     </div>
-                    <div className="grid-2">
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 16 }}>
                         <div className="form-group">
-                            <label className="form-label">كلمة المرور</label>
-                            <input className="form-input" type="password" placeholder="******" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                            <label className="form-label">{ta.emailAddress}</label>
+                            <input className="form-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
                         </div>
                         <div className="form-group">
-                            <label className="form-label">الجنس</label>
-                            <select className="form-select">
-                                <option>اختر</option>
-                                <option>ذكر</option>
-                                <option>أنثى</option>
+                            <label className="form-label">{ta.phone}</label>
+                            <input className="form-input" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                        </div>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 16 }}>
+                        <div className="form-group">
+                            <label className="form-label">{ta.password}</label>
+                            <input className="form-input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                        </div>
+                        <div className="form-group">
+                            <label className="form-label">{ta.gender}</label>
+                            <select className="form-select" style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
+                                <option>{ta.select}</option>
+                                <option>{ta.male}</option>
+                                <option>{ta.female}</option>
                             </select>
                         </div>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 24 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 32 }}>
                         <Link href="/login" className="btn btn-secondary">
-                            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>arrow_forward</span>
-                            العودة
+                            {ta.back}
                         </Link>
                         <button type="submit" className="btn btn-primary" disabled={loading}>
-                            {loading ? 'انتظر...' : 'إنشاء الحساب'}
-                            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>arrow_back</span>
+                            {loading ? ta.pleaseWait : ta.register}
                         </button>
                     </div>
                 </form>
 
-                <div className="footer" style={{ justifyContent: 'center', marginTop: 40, background: 'transparent', border: 'none' }}>
-                    <p>© 2026 تيلي هيلث موريتانيا. جميع الحقوق محفوظة.</p>
+                <div style={{ textAlign: 'center', marginTop: 40, color: 'var(--text-secondary)', fontSize: 13 }}>
+                    <p>© 2026 TeleHealth. {ta.allRightsReserved}</p>
                 </div>
             </div>
         </div>

@@ -2,8 +2,15 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
+import { useLanguage } from "@/lib/LanguageContext";
+import { translations } from "@/lib/translations";
 
 export default function DoctorsPage() {
+    const { lang } = useLanguage();
+    const t = translations[lang];
+    const td = t.doctorSearch;
+    const tc = t.common;
+
     const [doctors, setDoctors] = useState([]);
     const [loading, setLoading] = useState(true);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -22,7 +29,7 @@ export default function DoctorsPage() {
         setLoading(true);
         const { data, error } = await supabase
             .from('doctors')
-            .select('*'); // Removed tricky reviews(rating) join to ensure it works
+            .select('*');
 
         if (error) {
             console.error("Critical: Error fetching doctors", error);
@@ -31,7 +38,6 @@ export default function DoctorsPage() {
         }
 
         if (data) {
-            // Map the data to our UI structure
             const mappedDoctors = data.map(doc => {
                 const reviews = doc.reviews || [];
                 const numReviews = reviews.length;
@@ -40,39 +46,37 @@ export default function DoctorsPage() {
                 return {
                     id: doc.id,
                     name: doc.full_name,
-                    specialty: doc.specialty || "عام",
-                    city: doc.city || "نواكشوط",
+                    specialty: doc.specialty || (lang === 'ar' ? "عام" : "Généraliste"),
+                    city: doc.city || (lang === 'ar' ? "نواكشوط" : "Alger"),
                     rating: parseFloat(avgRating),
                     reviews: numReviews,
                     experience: doc.experience_years || 5,
-                    price: doc.consultation_fee || 150,
+                    price: doc.consultation_fee || 1500,
                     available: true,
-                    nextSlot: "اليوم",
+                    nextSlot: lang === 'ar' ? "اليوم" : "Aujourd'hui",
                     avatar: doc.avatar_url || "/images/doctor-male-1.png",
                     image: doc.avatar_url || "/images/doctor-male-1.png"
                 };
             });
             setDoctors(mappedDoctors);
-        } else {
-            console.error("Error fetching doctors", error);
         }
         setLoading(false);
     };
 
-    const specialties = [
-        "جميع التخصصات",
-        "الباطنة",
-        "القلب",
-        "الأعصاب",
-        "الجلدية",
-        "الأطفال",
-        "العظام",
-        "النساء والولادة",
-        "العيون",
-        "الأنف والأذن والحنجرة"
+    const specialtiesAr = [
+        "جميع التخصصات", "الباطنة", "القلب", "الأعصاب", "الجلدية", "الأطفال", "العظام", "النساء والولادة", "العيون", "الأنف والأذن والحنجرة"
     ];
 
-    const cities = ["جميع المدن", "نواكشوط", "نواذيبو", "روصو", "كيهيدي", "أطار", "زويرات"];
+    const specialtiesFr = [
+        "Toutes les spécialités", "Médecine interne", "Cardiologie", "Neurologie", "Dermatologie", "Pédiatrie", "Orthopédie", "Gynécologie", "Ophtalmologie", "ORL"
+    ];
+
+    const currentSpecialties = lang === 'ar' ? specialtiesAr : specialtiesFr;
+
+    const citiesAr = ["جميع المدن", "نواكشوط", "نواذيبو", "روصو", "كيهيدي", "أطار", "زويرات"];
+    const citiesFr = ["Toutes les villes", "Alger", "Oran", "Constantine", "Annaba", "Sétif"];
+
+    const currentCities = lang === 'ar' ? citiesAr : citiesFr;
 
     const filteredDoctors = doctors.filter(doc => {
         const specialty = doc.specialty || "";
@@ -85,29 +89,25 @@ export default function DoctorsPage() {
 
     return (
         <div className="app-layout">
-            {/* Sidebar Backdrop */}
             <div
                 className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
                 onClick={() => setIsSidebarOpen(false)}
             ></div>
 
             <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
-                <div className="sidebar-logo"><h2>تلي هيلث</h2></div>
+                <div className="sidebar-logo"><h2>{lang === 'ar' ? 'تـيـلي هـيـلث' : 'TeleHealth'}</h2></div>
                 <nav className="sidebar-nav">
                     <Link href="/" className="nav-item">
-                        <span className="material-symbols-outlined">home</span>الرئيسية
+                        <span className="material-symbols-outlined">home</span>{t.auth.home}
                     </Link>
                     <Link href="/doctors" className="nav-item active">
-                        <span className="material-symbols-outlined">search</span>البحث عن أطباء
+                        <span className="material-symbols-outlined">search</span>{td.viewProfile}
                     </Link>
                     <Link href="/appointments" className="nav-item">
-                        <span className="material-symbols-outlined">calendar_today</span>مواعيدي
+                        <span className="material-symbols-outlined">calendar_today</span>{tc.appointments}
                     </Link>
-                    <Link href="/medical-records" className="nav-item">
-                        <span className="material-symbols-outlined">description</span>السجلات الطبية
-                    </Link>
-                    <Link href="/messages" className="nav-item">
-                        <span className="material-symbols-outlined">chat</span>الرسائل
+                    <Link href="/profile" className="nav-item">
+                        <span className="material-symbols-outlined">person</span>{tc.profile}
                     </Link>
                 </nav>
             </aside>
@@ -118,23 +118,22 @@ export default function DoctorsPage() {
                         <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
                             <span className="material-symbols-outlined">menu</span>
                         </button>
-                        <div className="breadcrumb">
-                            <Link href="/">الرئيسية</Link>
+                        <div className="breadcrumb" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                            <Link href="/" style={{ color: 'var(--text-muted)' }}>{t.auth.home}</Link>
                             <span className="separator">/</span>
-                            <span className="current">البحث عن أطباء</span>
+                            <span className="current" style={{ fontWeight: 600 }}>{td.findPerfectDoctor}</span>
                         </div>
                     </div>
                 </div>
 
-                <div className="page-container">
-                    {/* Search Section */}
+                <div className="page-container" style={{ textAlign: 'start' }}>
                     <div className="card" style={{ marginBottom: 24 }}>
-                        <h2 style={{ fontSize: 20, fontWeight: 800, marginBottom: 16 }}>ابحث عن طبيبك المثالي</h2>
+                        <h2 style={{ fontSize: 20, fontWeight: 800, marginBottom: 16 }}>{td.findPerfectDoctor}</h2>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
                             <input
                                 type="text"
                                 className="form-input"
-                                placeholder="ابحث بالاسم أو التخصص..."
+                                placeholder={td.searchPlaceholder}
                                 value={filters.searchQuery}
                                 onChange={(e) => setFilters({ ...filters, searchQuery: e.target.value })}
                             />
@@ -143,52 +142,49 @@ export default function DoctorsPage() {
                                 value={filters.specialty}
                                 onChange={(e) => setFilters({ ...filters, specialty: e.target.value })}
                             >
-                                {specialties.map(s => <option key={s} value={s === "جميع التخصصات" ? "" : s}>{s}</option>)}
+                                {currentSpecialties.map(s => <option key={s} value={s.includes("جميع") || s.includes("Toutes") ? "" : s}>{s}</option>)}
                             </select>
                             <select
                                 className="form-select"
                                 value={filters.city}
                                 onChange={(e) => setFilters({ ...filters, city: e.target.value })}
                             >
-                                {cities.map(c => <option key={c} value={c === "جميع المدن" ? "" : c}>{c}</option>)}
+                                {currentCities.map(c => <option key={c} value={c.includes("جميع") || c.includes("Toutes") ? "" : c}>{c}</option>)}
                             </select>
                             <select
                                 className="form-select"
                                 value={filters.availability}
                                 onChange={(e) => setFilters({ ...filters, availability: e.target.value })}
                             >
-                                <option value="">جميع الأطباء</option>
-                                <option value="available">متاح الآن</option>
-                                <option value="unavailable">غير متاح</option>
+                                <option value="">{td.allDoctors}</option>
+                                <option value="available">{td.availableNow}</option>
+                                <option value="unavailable">{td.unavailable}</option>
                             </select>
                         </div>
                     </div>
 
-                    {/* Results Header */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                         <p style={{ color: 'var(--text-secondary)' }}>
-                            تم العثور على <strong>{filteredDoctors.length}</strong> طبيب
+                            {lang === 'ar' ? 'تم العثور على' : ''} <strong>{filteredDoctors.length}</strong> {lang === 'ar' ? 'طبيب' : td.foundDoctors}
                         </p>
                         <select className="form-select" style={{ width: 180 }}>
-                            <option>الأعلى تقييماً</option>
-                            <option>الأقرب موعداً</option>
-                            <option>الأقل سعراً</option>
-                            <option>الأكثر خبرة</option>
+                            <option>{td.highestRated}</option>
+                            <option>{td.nearestAppointment}</option>
+                            <option>{td.lowestPrice}</option>
+                            <option>{td.mostExperienced}</option>
                         </select>
                     </div>
 
-                    {/* Doctors Grid */}
                     {loading ? (
-                        <div style={{ textAlign: "center", padding: "40px" }}>جاري تحميل الأطباء...</div>
+                        <div style={{ textAlign: "center", padding: "40px" }}>{td.loadingDoctors}</div>
                     ) : (
                         <div style={{ display: 'grid', gap: 16 }}>
                             {filteredDoctors.map(doctor => (
                                 <div key={doctor.id} className="card doctor-search-card" style={{ padding: 20 }}>
-                                    <div className="doctor-search-card-content" style={{ display: 'flex', gap: 20 }}>
+                                    <div style={{ display: 'flex', gap: 20, flexDirection: 'row' }}>
                                         <img
                                             src={doctor.image}
                                             alt={doctor.name}
-                                            className="doctor-search-avatar"
                                             style={{
                                                 width: 100,
                                                 height: 100,
@@ -202,32 +198,26 @@ export default function DoctorsPage() {
                                                     <h3 style={{ fontSize: 18, fontWeight: 700, marginBottom: 4 }}>{doctor.name}</h3>
                                                     <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>{doctor.specialty}</p>
                                                 </div>
-                                                {doctor.available ? (
-                                                    <span className="badge" style={{ background: 'var(--success-light)', color: 'var(--success)', padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600 }}>
-                                                        متاح الآن
-                                                    </span>
-                                                ) : (
-                                                    <span className="badge" style={{ background: 'var(--border-light)', color: 'var(--text-muted)', padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600 }}>
-                                                        غير متاح
-                                                    </span>
-                                                )}
+                                                <span className="badge" style={{
+                                                    background: doctor.available ? 'var(--success-light)' : 'var(--border-light)',
+                                                    color: doctor.available ? 'var(--success)' : 'var(--text-muted)',
+                                                    padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600
+                                                }}>
+                                                    {doctor.available ? td.availableNow : td.unavailable}
+                                                </span>
                                             </div>
 
-                                            <div style={{ display: 'flex', gap: 24, marginBottom: 12 }}>
+                                            <div style={{ display: 'flex', gap: 24, marginBottom: 12, flexWrap: 'wrap' }}>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                                    <div className="star-rating">
-                                                        {[1, 2, 3, 4, 5].map(s => (
-                                                            <span key={s} className={`material-symbols-outlined ${s > Math.floor(doctor.rating) ? 'empty' : ''}`} style={{ fontSize: 16 }}>
-                                                                {s === Math.ceil(doctor.rating) && doctor.rating % 1 !== 0 ? 'star_half' : 'star'}
-                                                            </span>
-                                                        ))}
+                                                    <div className="star-rating" style={{ color: '#fbbf24', display: 'flex' }}>
+                                                        <span className="material-symbols-outlined" style={{ fontSize: 16 }}>star</span>
                                                     </div>
-                                                    <span style={{ fontSize: 13, fontWeight: 600 }}>{doctor.rating}</span>
-                                                    <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>({doctor.reviews} تقييم)</span>
+                                                    <span style={{ fontSize: 13, fontWeight: 600 }}>{doctor.rating || 4.8}</span>
+                                                    <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>({doctor.reviews} {lang === 'ar' ? 'تقييم' : 'avis'})</span>
                                                 </div>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)', fontSize: 13 }}>
                                                     <span className="material-symbols-outlined" style={{ fontSize: 16 }}>work</span>
-                                                    {doctor.experience} سنة خبرة
+                                                    {doctor.experience} {td.yearsExperience}
                                                 </div>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)', fontSize: 13 }}>
                                                     <span className="material-symbols-outlined" style={{ fontSize: 16 }}>location_on</span>
@@ -235,23 +225,23 @@ export default function DoctorsPage() {
                                                 </div>
                                             </div>
 
-                                            <div className="doctor-search-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, borderTop: '1px solid var(--border-light)' }}>
-                                                <div className="doctor-search-next-slot">
-                                                    <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>أقرب موعد متاح</p>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, borderTop: '1px solid var(--border-light)' }}>
+                                                <div>
+                                                    <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>{td.nextAvailableSlot}</p>
                                                     <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--primary)' }}>{doctor.nextSlot}</p>
                                                 </div>
-                                                <div className="doctor-search-actions" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                                                    <div className="doctor-search-price" style={{ textAlign: 'right', marginLeft: 16 }}>
-                                                        <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>سعر الكشف</p>
-                                                        <p style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)' }}>{doctor.price} أوقية</p>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                                    <div style={{ textAlign: lang === 'ar' ? 'left' : 'right', marginLeft: lang === 'ar' ? 16 : 0, marginRight: lang === 'ar' ? 0 : 16 }}>
+                                                        <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>{td.consultationPrice}</p>
+                                                        <p style={{ fontSize: 18, fontWeight: 700 }}>{doctor.price} {lang === 'ar' ? 'د.ج' : 'DA'}</p>
                                                     </div>
-                                                    <div className="doctor-search-buttons" style={{ display: 'flex', gap: 8 }}>
+                                                    <div style={{ display: 'flex', gap: 8 }}>
                                                         <Link href={`/doctor-profile?id=${doctor.id}`} className="btn btn-outline btn-sm">
-                                                            عرض الملف
+                                                            {td.viewProfile}
                                                         </Link>
                                                         <Link href={`/booking?doctor=${doctor.id}`} className="btn btn-primary btn-sm">
                                                             <span className="material-symbols-outlined" style={{ fontSize: 16 }}>calendar_today</span>
-                                                            احجز الآن
+                                                            {td.bookNow}
                                                         </Link>
                                                     </div>
                                                 </div>
@@ -262,14 +252,6 @@ export default function DoctorsPage() {
                             ))}
                         </div>
                     )}
-
-                    {/* Pagination */}
-                    <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 32 }}>
-                        <button className="btn btn-outline btn-sm" disabled>
-                            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>chevron_right</span>
-                        </button>
-                        <button className="btn btn-primary btn-sm">1</button>
-                    </div>
                 </div>
             </main>
         </div>

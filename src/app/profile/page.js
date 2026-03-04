@@ -3,11 +3,19 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
+import { useLanguage } from "@/lib/LanguageContext";
+import { translations } from "@/lib/translations";
 
 export default function ProfilePage() {
+    const { lang } = useLanguage();
+    const t = translations[lang];
+    const tp = t.profile;
+    const tc = t.common;
+
     const router = useRouter();
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -17,7 +25,6 @@ export default function ProfilePage() {
                 return;
             }
 
-            // Check if user is a patient
             let { data: profile } = await supabase
                 .from('users')
                 .select('*')
@@ -27,7 +34,6 @@ export default function ProfilePage() {
             let role = 'patient';
 
             if (!profile) {
-                // Check if user is a doctor
                 const { data: docProfile } = await supabase
                     .from('doctors')
                     .select('*')
@@ -54,52 +60,58 @@ export default function ProfilePage() {
         router.push('/login');
     };
 
-    if (loading) return <div style={{ padding: 40, textAlign: 'center', height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>جاري التحميل...</div>;
+    if (loading) return <div style={{ padding: 40, textAlign: 'center', height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{tc.loading}</div>;
 
-    if (!user) return <div style={{ padding: 40, textAlign: 'center' }}>حدث خطأ أثناء تحميل الملف الشخصي</div>;
+    if (!user) return <div style={{ padding: 40, textAlign: 'center' }}>{tp.errorLoading}</div>;
+
+    const navItems = [
+        { label: tc.dashboard, icon: 'dashboard', href: user.role === 'doctor' ? '/doctor-dashboard' : '/' },
+        { label: tp.myAppointments, icon: 'calendar_today', href: '/appointments' },
+        { label: tp.messages, icon: 'chat', href: '/messages' },
+        { label: tp.myProfile, icon: 'person', href: '/profile', active: true },
+    ];
 
     return (
         <div className="app-layout">
-            <aside className="sidebar">
-                <div className="sidebar-logo"><h2>تـيـلي هـيـلث</h2></div>
+            <div
+                className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
+                onClick={() => setIsSidebarOpen(false)}
+            ></div>
+
+            <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
+                <div className="sidebar-logo"><h2>{lang === 'ar' ? 'تـيـلي هـيـلث' : 'TeleHealth'}</h2></div>
                 <nav className="sidebar-nav">
-                    <Link href={user.role === 'doctor' ? '/doctor-dashboard' : '/'} className="nav-item">
-                        <span className="material-symbols-outlined">dashboard</span>
-                        لوحة التحكم
-                    </Link>
-                    <Link href="/appointments" className="nav-item">
-                        <span className="material-symbols-outlined">calendar_today</span>
-                        مواعيدي
-                    </Link>
-                    <Link href="/messages" className="nav-item">
-                        <span className="material-symbols-outlined">chat</span>
-                        الرسائل
-                    </Link>
-                    <Link href="/profile" className="nav-item active">
-                        <span className="material-symbols-outlined">person</span>
-                        الملف الشخصي
-                    </Link>
+                    {navItems.map((item, idx) => (
+                        <Link key={idx} href={item.href} className={`nav-item ${item.active ? 'active' : ''}`}>
+                            <span className="material-symbols-outlined">{item.icon}</span>
+                            {item.label}
+                        </Link>
+                    ))}
                 </nav>
                 <div className="sidebar-nav" style={{ marginTop: 'auto', borderTop: '1px solid var(--border)', paddingTop: 12 }}>
-                    <button onClick={handleLogout} className="nav-item" style={{ width: '100%', background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'right' }}>
+                    <button onClick={handleLogout} className="nav-item" style={{ width: '100%', background: 'transparent', border: 'none', cursor: 'pointer', textAlign: lang === 'ar' ? 'right' : 'left' }}>
                         <span className="material-symbols-outlined">logout</span>
-                        تسجيل الخروج
+                        {tc.logout}
                     </button>
                 </div>
             </aside>
             <main className="main-content">
                 <div className="topbar">
-                    <div className="topbar-left"><h1>ملفي الشخصي</h1></div>
+                    <div className="topbar-left">
+                        <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+                            <span className="material-symbols-outlined">menu</span>
+                        </button>
+                        <h1>{tp.myProfile}</h1>
+                    </div>
                     <div className="topbar-right">
                         <Link href="/profile/edit" className="btn btn-primary btn-sm">
                             <span className="material-symbols-outlined" style={{ fontSize: 16 }}>edit</span>
-                            تعديل الملف
+                            {tp.editProfile}
                         </Link>
                     </div>
                 </div>
-                <div className="page-container">
-                    <div className="grid-2" style={{ gridTemplateColumns: '300px 1fr' }}>
-                        {/* Left Profile Card */}
+                <div className="page-container" style={{ textAlign: 'start' }}>
+                    <div className="profile-layout grid-2">
                         <div>
                             <div className="card" style={{ textAlign: 'center', marginBottom: 24 }}>
                                 <img
@@ -110,7 +122,7 @@ export default function ProfilePage() {
                                 />
                                 <h2 style={{ fontSize: 18, fontWeight: 800 }}>{user.full_name}</h2>
                                 <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
-                                    {user.role === 'doctor' ? 'طبيب' : 'مريض'}
+                                    {user.role === 'doctor' ? tc.doctor : tc.patient}
                                 </p>
                                 <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--border-light)' }}>
                                     <p style={{ fontSize: 12, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
@@ -121,48 +133,47 @@ export default function ProfilePage() {
                             </div>
                         </div>
 
-                        {/* Right Content */}
                         <div className="card">
                             <div className="card-header">
-                                <h3>المعلومات الشخصية</h3>
+                                <h3>{tp.personalInfo}</h3>
                             </div>
                             <div className="grid-2">
                                 <div style={{ padding: 16, background: 'var(--bg)', borderRadius: 'var(--radius)' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
                                         <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--primary)' }}>person</span>
-                                        <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>الاسم الكامل</span>
+                                        <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{tp.fullName}</span>
                                     </div>
                                     <p style={{ fontSize: 14, fontWeight: 600 }}>{user.full_name}</p>
                                 </div>
                                 <div style={{ padding: 16, background: 'var(--bg)', borderRadius: 'var(--radius)' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
                                         <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--primary)' }}>phone</span>
-                                        <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>رقم الهاتف</span>
+                                        <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{tp.phone}</span>
                                     </div>
-                                    <p style={{ fontSize: 14, fontWeight: 600 }}>{user.phone || 'غير مسجل'}</p>
+                                    <p style={{ fontSize: 14, fontWeight: 600 }}>{user.phone || tp.notRegistered}</p>
                                 </div>
                                 {user.role === 'doctor' ? (
                                     <>
                                         <div style={{ padding: 16, background: 'var(--bg)', borderRadius: 'var(--radius)' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
                                                 <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--primary)' }}>medical_services</span>
-                                                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>التخصص</span>
+                                                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t.admin.specialty || (lang === 'ar' ? 'التخصص' : 'Spécialité')}</span>
                                             </div>
-                                            <p style={{ fontSize: 14, fontWeight: 600 }}>{user.specialty || 'طبيب عام'}</p>
+                                            <p style={{ fontSize: 14, fontWeight: 600 }}>{user.specialty || (lang === 'ar' ? 'طبيب عام' : 'Généraliste')}</p>
                                         </div>
                                         <div style={{ padding: 16, background: 'var(--bg)', borderRadius: 'var(--radius)' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
                                                 <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--primary)' }}>payments</span>
-                                                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>سعر الكشف</span>
+                                                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{lang === 'ar' ? 'سعر الكشف' : 'Prix consultation'}</span>
                                             </div>
-                                            <p style={{ fontSize: 14, fontWeight: 600 }}>{user.consultation_fee || 1500} أوقية</p>
+                                            <p style={{ fontSize: 14, fontWeight: 600 }}>{user.consultation_fee || 1500} {lang === 'ar' ? 'د.ج' : 'DA'}</p>
                                         </div>
                                         <div style={{ padding: 16, background: 'var(--bg)', borderRadius: 'var(--radius)', gridColumn: 'span 2' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
                                                 <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--primary)' }}>history_edu</span>
-                                                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>النبذة التعريفية</span>
+                                                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{tp.bio}</span>
                                             </div>
-                                            <p style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.6 }}>{user.bio || 'لم يتم إضافة نبذة بعد'}</p>
+                                            <p style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.6 }}>{user.bio || tp.noBio}</p>
                                         </div>
                                     </>
                                 ) : (
@@ -170,16 +181,16 @@ export default function ProfilePage() {
                                         <div style={{ padding: 16, background: 'var(--bg)', borderRadius: 'var(--radius)' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
                                                 <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--primary)' }}>location_on</span>
-                                                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>المدينة</span>
+                                                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{tp.city}</span>
                                             </div>
-                                            <p style={{ fontSize: 14, fontWeight: 600 }}>{user.city || 'نواكشوط'}</p>
+                                            <p style={{ fontSize: 14, fontWeight: 600 }}>{user.city || (lang === 'ar' ? 'الجزائر العاصمة' : 'Alger')}</p>
                                         </div>
                                         <div style={{ padding: 16, background: 'var(--bg)', borderRadius: 'var(--radius)' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
                                                 <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--primary)' }}>bloodtype</span>
-                                                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>فصيلة الدم</span>
+                                                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{tp.bloodType}</span>
                                             </div>
-                                            <p style={{ fontSize: 14, fontWeight: 600 }}>{user.blood_type || 'غير معروف'}</p>
+                                            <p style={{ fontSize: 14, fontWeight: 600 }}>{user.blood_type || tp.unknown}</p>
                                         </div>
                                     </>
                                 )}
@@ -187,8 +198,8 @@ export default function ProfilePage() {
                         </div>
                     </div>
 
-                    <div className="footer">
-                        <p>© 2024 تيلي هيلث. جميع الحقوق محفوظة.</p>
+                    <div className="footer" style={{ textAlign: 'center', marginTop: 32, padding: 16 }}>
+                        <p>© 2026 TeleHealth. {t.auth.allRightsReserved}</p>
                     </div>
                 </div>
             </main>

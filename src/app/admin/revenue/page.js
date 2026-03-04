@@ -3,12 +3,21 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
+import { useLanguage } from "@/lib/LanguageContext";
+import { translations } from "@/lib/translations";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export default function AdminRevenue() {
+    const { lang } = useLanguage();
+    const t = translations[lang];
+    const ta = t.admin;
+    const tc = t.common;
+
     const [payments, setPayments] = useState([]);
     const [loading, setLoading] = useState(true);
     const [adminUser, setAdminUser] = useState(null);
     const [searchTerm, setSearchTerm] = useState("");
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const router = useRouter();
 
     useEffect(() => {
@@ -54,105 +63,118 @@ export default function AdminRevenue() {
 
     const totalRevenue = payments.reduce((acc, curr) => acc + (Number(curr.payment_amount) || curr.doctors?.consultation_fee || 0), 0);
 
-    if (loading) return <div style={{ padding: 40, textAlign: 'center' }}>جاري التحميل...</div>;
+    if (loading) return <div style={{ padding: 40, textAlign: 'center' }}>{tc.loading}</div>;
 
     return (
         <div className="app-layout">
-            <aside className="sidebar" dir="rtl">
+            <div
+                className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
+                onClick={() => setIsSidebarOpen(false)}
+            ></div>
+
+            <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
                 <div className="sidebar-logo">
-                    <h2>مدير المنصة</h2>
-                    <span>لوحة التحكم الطبية</span>
+                    <h2>{ta.platformManager}</h2>
+                    <span>{ta.medicalControlPanel}</span>
                 </div>
                 <nav className="sidebar-nav">
                     <Link href="/admin" className="nav-item">
                         <span className="material-symbols-outlined">dashboard</span>
-                        لوحة القيادة
+                        {ta.dashboard}
                     </Link>
                     <Link href="/admin/users" className="nav-item">
                         <span className="material-symbols-outlined">group</span>
-                        المستخدمين
+                        {ta.users}
                     </Link>
                     <Link href="/admin/doctors" className="nav-item">
                         <span className="material-symbols-outlined">stethoscope</span>
-                        الأطباء
+                        {ta.doctors}
                     </Link>
                     <Link href="/admin/appointments" className="nav-item">
                         <span className="material-symbols-outlined">event</span>
-                        المواعيد
+                        {ta.appointments}
                     </Link>
                     <Link href="/admin/revenue" className="nav-item active">
                         <span className="material-symbols-outlined">payments</span>
-                        المدفوعات
+                        {ta.payments}
                     </Link>
                 </nav>
-                <div className="sidebar-user" style={{ borderTop: '1px solid var(--border)', paddingTop: 16, marginTop: 'auto' }}>
-                    <div className="avatar" style={{ background: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        {adminUser?.full_name ? adminUser.full_name.charAt(0) : "أ"}
-                    </div>
-                    <div className="user-info">
-                        <h4>{adminUser?.full_name || "مدير النظام"}</h4>
-                        <p>المشرف العام</p>
-                    </div>
+                <div className="sidebar-nav" style={{ marginTop: 'auto', borderTop: '1px solid var(--border)', paddingTop: 12 }}>
+                    <button onClick={async () => { await supabase.auth.signOut(); router.push('/login'); }} className="nav-item" style={{ width: '100%', background: 'transparent', border: 'none', cursor: 'pointer', textAlign: lang === 'ar' ? 'right' : 'left' }}>
+                        <span className="material-symbols-outlined">logout</span>
+                        {tc.logout}
+                    </button>
                 </div>
             </aside>
 
-            <main className="main-content" dir="rtl">
+            <main className="main-content">
                 <div className="topbar">
-                    <div className="topbar-left"><h1>التقارير المالية</h1></div>
+                    <div className="topbar-left">
+                        <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+                            <span className="material-symbols-outlined">menu</span>
+                        </button>
+                        <h1>{ta.financialReports}</h1>
+                    </div>
                     <div className="topbar-search">
                         <span className="material-symbols-outlined">search</span>
                         <input
                             type="text"
-                            placeholder="بحث برقم المعاملة أو المريض أو الطبيب..."
+                            placeholder={lang === 'ar' ? "ابحث ..." : "Rechercher..."}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
+                    <div className="topbar-right">
+                        <LanguageSwitcher />
+                        <button className="icon-btn"><span className="material-symbols-outlined">notifications</span></button>
+                    </div>
                 </div>
-                <div className="page-container">
+                <div className="page-container" style={{ textAlign: 'start' }}>
                     <div className="stats-grid" style={{ gridTemplateColumns: '1fr', marginBottom: 24 }}>
                         <div className="stat-card" style={{ borderRight: '4px solid var(--primary)' }}>
                             <div className="stat-info">
-                                <h4>إجمالي الإيرادات الفعلية</h4>
-                                <div className="stat-value">{totalRevenue.toLocaleString()} {payments[0]?.currency || 'MRU'}</div>
+                                <h4>{ta.totalActualRevenue}</h4>
+                                <div className="stat-value">{totalRevenue.toLocaleString()} {payments[0]?.currency || 'DA'}</div>
                             </div>
                             <div className="stat-icon blue"><span className="material-symbols-outlined">account_balance_wallet</span></div>
                         </div>
                     </div>
 
                     <div className="card">
-                        <h3 style={{ marginBottom: 20 }}>تفاصيل المعاملات المالية ({filteredPayments.length})</h3>
-                        <table className="data-table">
-                            <thead>
-                                <tr>
-                                    <th>رقم المعاملة</th>
-                                    <th>المريض</th>
-                                    <th>الطبيب المستفيد</th>
-                                    <th>المبلغ</th>
-                                    <th>التوقيت</th>
-                                    <th>الحالة</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {filteredPayments.map((p) => (
-                                    <tr key={p.id}>
-                                        <td style={{ fontSize: 12, fontFamily: 'monospace' }}>{p.payment_id ? `${p.payment_id.slice(0, 12)}...` : `#BK-${p.id.slice(0, 8).toUpperCase()}`}</td>
-                                        <td>{p.users?.full_name}</td>
-                                        <td>{p.doctors?.full_name}</td>
-                                        <td style={{ fontWeight: 600, color: 'var(--primary)' }}>{Number(p.payment_amount).toLocaleString()} {p.currency || 'MRU'}</td>
-                                        <td>{new Date(p.appointment_time).toLocaleDateString('ar-SA')}</td>
-                                        <td><span className="badge badge-success">مدفوع</span></td>
-                                    </tr>
-                                ))}
-                                {filteredPayments.length === 0 && (
+                        <h3 style={{ marginBottom: 20 }}>{ta.transactionDetails} ({filteredPayments.length})</h3>
+                        <div className="table-responsive">
+                            <table className="data-table">
+                                <thead>
                                     <tr>
-                                        <td colSpan={6} style={{ textAlign: 'center', padding: 20 }}>
-                                            {payments.length === 0 ? "لا توجد مدفوعات مؤكدة حالياً" : "لا توجد نتائج مطابقة لبحثك"}
-                                        </td>
+                                        <th>{ta.transactionId}</th>
+                                        <th>{ta.patient}</th>
+                                        <th>{ta.beneficiaryDoctor}</th>
+                                        <th>{ta.amount}</th>
+                                        <th>{ta.timing}</th>
+                                        <th>{ta.status}</th>
                                     </tr>
-                                )}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    {filteredPayments.map((p) => (
+                                        <tr key={p.id}>
+                                            <td style={{ fontSize: 12, fontFamily: 'monospace' }}>{p.payment_id ? `${p.payment_id.slice(0, 12)}...` : `#BK-${p.id.slice(0, 8).toUpperCase()}`}</td>
+                                            <td>{p.users?.full_name}</td>
+                                            <td>{p.doctors?.full_name}</td>
+                                            <td style={{ fontWeight: 600, color: 'var(--primary)' }}>{Number(p.payment_amount).toLocaleString()} {p.currency || 'DA'}</td>
+                                            <td>{new Date(p.appointment_time).toLocaleDateString(lang === 'ar' ? 'ar-SA' : 'fr-FR')}</td>
+                                            <td><span className="badge badge-success">{ta.paid}</span></td>
+                                        </tr>
+                                    ))}
+                                    {filteredPayments.length === 0 && (
+                                        <tr>
+                                            <td colSpan={6} style={{ textAlign: 'center', padding: 20 }}>
+                                                {payments.length === 0 ? ta.noPayments : ta.noResults}
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </main>

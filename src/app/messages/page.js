@@ -152,8 +152,8 @@ export default function MessagesPage() {
                 {loading ? (
                     <div style={{ textAlign: 'center', padding: 40 }}>جاري استرجاع المحادثات...</div>
                 ) : (
-                    <div className="page-container chat-page-container" style={{ padding: 0, height: 'calc(100vh - var(--topbar-height) - 40px)', background: 'var(--white)', borderRadius: 'var(--radius)', border: '1px solid var(--border-light)', overflow: 'hidden' }}>
-                        <div className="chat-layout" style={{ display: 'flex', height: '100%' }}>
+                    <div className="page-container chat-page-container" style={{ padding: 0, height: 'calc(100vh - 120px)', background: 'var(--white)', borderRadius: 'var(--radius)', border: '1px solid var(--border-light)', overflow: 'hidden' }}>
+                        <div className="chat-layout" style={{ display: 'flex', height: '100%', width: '100%' }}>
 
                             {/* Conversations List */}
                             <div className={`contacts-list ${activeContact ? 'hide-on-mobile' : ''}`} style={{ width: 340, borderLeft: '1px solid var(--border-light)', display: 'flex', flexDirection: 'column' }}>

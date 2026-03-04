@@ -154,12 +154,142 @@
         display: flex !important;
     }
 
-    .booking-grid {
+    .booking-grid>div:last-child>.card {
+        position: static !important;
+    }
+
+    .booking-grid div[style*="display: flex"][style*="gap: 12"] {
+        flex-direction: column !important;
+    }
+
+    /* Doctor Profile */
+    .doctor-profile-grid {
         grid-template-columns: 1fr !important;
     }
 
-    .booking-grid>div:last-child>.card {
+    .doctor-profile-header {
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+    }
+
+    .doctor-profile-header div[style*="display: flex"][style*="justify-content: space-between"] {
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 8px;
+    }
+
+    .doctor-profile-grid div[style*="position: sticky"] {
         position: static !important;
+    }
+
+    /* Profile Page */
+    .profile-layout {
+        grid-template-columns: 1fr !important;
+    }
+
+    .login-right {
+        padding: 24px !important;
+    }
+
+    .login-form {
+        max-width: 100% !important;
+    }
+
+    /* Confirmation Page Specific */
+    .confirmation-details-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .confirmation-actions {
+        flex-direction: column !important;
+        width: 100%;
+    }
+
+    .confirmation-actions .btn {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    /* Appointments Page Specific */
+    .appointment-item {
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center;
+    }
+
+    .appointment-info-row {
+        flex-direction: column !important;
+        gap: 8px !important;
+        align-items: center !important;
+    }
+
+    .appointment-actions {
+        flex-direction: column !important;
+        width: 100%;
+    }
+
+    .appointment-actions .btn {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    .tabs-container {
+        gap: 16px !important;
+        overflow-x: auto;
+        padding-bottom: 8px;
+    }
+
+    /* Global Grid Layouts */
+    .grid-2,
+    .grid-3,
+    .grid-4,
+    .stats-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+
+    /* Topbar Search */
+    .topbar-search {
+        display: none !important;
+        /* Hide search on mobile topbar to save space */
+    }
+
+    .topbar-left h1 {
+        font-size: 16px !important;
+    }
+
+    /* Card padding */
+    .card {
+        padding: 16px !important;
+    }
+
+    .page-container {
+        padding: 16px !important;
+    }
+
+    /* Medical Records Specific */
+    .medical-record-card-header {
+        flex-direction: column !important;
+        gap: 12px;
+        align-items: flex-start !important;
+    }
+
+    .medical-record-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Chat layout fixes */
+    .chat-layout {
+        flex-direction: column;
+    }
+
+    .contacts-list {
+        height: 100% !important;
+    }
+
+    .chat-area {
+        height: 100% !important;
     }
 }
 

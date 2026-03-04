@@ -10,6 +10,7 @@ export default function EditProfile() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [formData, setFormData] = useState({});
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -90,9 +91,31 @@ export default function EditProfile() {
 
     return (
         <div className="app-layout">
-            <main className="main-content" style={{ marginRight: 0, paddingRight: 20 }}>
+            <div
+                className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
+                onClick={() => setIsSidebarOpen(false)}
+            ></div>
+
+            <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
+                <div className="sidebar-logo"><h2>تلي هيلث</h2></div>
+                <nav className="sidebar-nav">
+                    <Link href={user?.role === 'doctor' ? '/doctor-dashboard' : '/'} className="nav-item">
+                        <span className="material-symbols-outlined">home</span>الرئيسية
+                    </Link>
+                    <Link href="/appointments" className="nav-item">
+                        <span className="material-symbols-outlined">calendar_today</span>مواعيدي
+                    </Link>
+                    <Link href="/profile" className="nav-item active">
+                        <span className="material-symbols-outlined">person</span>الملف الشخصي
+                    </Link>
+                </nav>
+            </aside>
+            <main className="main-content">
                 <div className="topbar">
                     <div className="topbar-left">
+                        <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+                            <span className="material-symbols-outlined">menu</span>
+                        </button>
                         <div className="breadcrumb">
                             <Link href="/profile">الملف الشخصي</Link><span className="separator">/</span>
                             <span className="current">تعديل</span>
