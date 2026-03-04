@@ -131,7 +131,7 @@ export default function MessagesPage() {
             ></div>
 
             <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
-                <div className="sidebar-logo"><h2>تلي هيلث</h2></div>
+                <div className="sidebar-logo"><h2>كلينيك جو</h2></div>
                 <nav className="sidebar-nav">
                     <Link href="/" className="nav-item"><span className="material-symbols-outlined">home</span>الرئيسية</Link>
                     <Link href="/doctors" className="nav-item"><span className="material-symbols-outlined">search</span>الأطباء</Link>

@@ -3,7 +3,7 @@ import "./globals.css";
 import "./responsive.css";
 
 export const metadata = {
-  title: "TeleHealth - Telemedicine Platform",
+  title: "ClinicGo - Telemedicine Platform",
   description: "A comprehensive telemedicine platform connecting patients with healthcare professionals for virtual consultations.",
 };
 

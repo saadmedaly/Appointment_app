@@ -106,7 +106,7 @@ export default function HomePage() {
       {/* Sidebar */}
       <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-logo">
-          <h2>{tc.arabic === 'العربية' && lang === 'ar' ? 'تـيـلي هـيـلث' : 'TeleHealth'}</h2>
+          <h2>{lang === 'ar' ? 'كـلـيـنـيـك جـو' : 'ClinicGo'}</h2>
         </div>
         <nav className="sidebar-nav">
           <Link href="/" className="nav-item active">

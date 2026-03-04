@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -19,6 +19,37 @@ export default function LoginPage() {
     const [role, setRole] = useState("patient");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+
+    const [stats, setStats] = useState({
+        doctors: "...",
+        patients: "...",
+        satisfaction: "98"
+    });
+
+    useEffect(() => {
+        const fetchStats = async () => {
+            try {
+                const { count: doctorsCount } = await supabase
+                    .from('doctors')
+                    .select('*', { count: 'exact', head: true });
+
+                const { count: patientsCount } = await supabase
+                    .from('users')
+                    .select('*', { count: 'exact', head: true });
+
+                // For satisfaction, we can leave 98 or query actual reviews if available, defaulting to 98.
+                setStats({
+                    doctors: doctorsCount || 0,
+                    patients: patientsCount || 0,
+                    satisfaction: 98
+                });
+            } catch (err) {
+                console.error("Error fetching stats:", err);
+            }
+        };
+
+        fetchStats();
+    }, []);
 
     const handleLogin = async (e) => {
         e.preventDefault();
@@ -59,21 +90,21 @@ export default function LoginPage() {
         <div className="login-page">
             <div className="login-left">
                 <div style={{ position: 'relative', zIndex: 1 }}>
-                    <h1 style={{ fontSize: 28, fontWeight: 800, marginBottom: 8 }}>TeleMed</h1>
+                    <h1 style={{ fontSize: 28, fontWeight: 800, marginBottom: 8 }}>{lang === 'ar' ? 'كـلـيـنـيـك جـو' : 'ClinicGo'}</h1>
                     <div style={{ width: 40, height: 4, background: 'rgba(255,255,255,0.4)', borderRadius: 2, marginBottom: 40 }}></div>
                     <h1>{ta.careAnywhere.split(',')[0]}<br />{ta.careAnywhere.split(',')[1]}</h1>
                     <p style={{ marginTop: 16 }}>{ta.joinThousands}</p>
                     <div style={{ display: 'flex', gap: 32, marginTop: 48 }}>
                         <div>
-                            <p style={{ fontSize: 32, fontWeight: 800 }}>5,000+</p>
-                            <p style={{ fontSize: 13, opacity: 0.7 }}>{t.admin.doctors}</p>
+                            <p style={{ fontSize: 32, fontWeight: 800 }}>+{stats.doctors}</p>
+                            <p style={{ fontSize: 13, opacity: 0.7 }}>{t.admin.doctors || (lang === 'ar' ? 'أطباء' : 'Doctors')}</p>
                         </div>
                         <div>
-                            <p style={{ fontSize: 32, fontWeight: 800 }}>50,000+</p>
+                            <p style={{ fontSize: 32, fontWeight: 800 }}>+{stats.patients}</p>
                             <p style={{ fontSize: 13, opacity: 0.7 }}>{lang === 'ar' ? 'مرضى' : 'Patients'}</p>
                         </div>
                         <div>
-                            <p style={{ fontSize: 32, fontWeight: 800 }}>98%</p>
+                            <p style={{ fontSize: 32, fontWeight: 800 }}>{stats.satisfaction}%</p>
                             <p style={{ fontSize: 13, opacity: 0.7 }}>{ta.satisfaction}</p>
                         </div>
                     </div>

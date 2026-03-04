@@ -97,7 +97,7 @@ export default function EditProfile() {
             ></div>
 
             <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
-                <div className="sidebar-logo"><h2>تلي هيلث</h2></div>
+                <div className="sidebar-logo"><h2>كلينيك جو</h2></div>
                 <nav className="sidebar-nav">
                     <Link href={user?.role === 'doctor' ? '/doctor-dashboard' : '/'} className="nav-item">
                         <span className="material-symbols-outlined">home</span>الرئيسية

@@ -111,7 +111,7 @@ function VideoRoomContent() {
         <div className="video-room" style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#111827' }}>
             <div className="video-header" style={{ padding: '16px 24px', display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #374151' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <h3 style={{ color: 'white', margin: 0 }}>تلي هيلث - اتصال آمن</h3>
+                    <h3 style={{ color: 'white', margin: 0 }}>كلينيك جو - اتصال آمن</h3>
                     <span style={{ fontSize: 12, color: '#9ca3af', padding: '4px 10px', background: 'rgba(255,255,255,0.1)', borderRadius: 20 }}>مكالمة مشفرة</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

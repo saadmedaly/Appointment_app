@@ -154,7 +154,7 @@ export default function RatingPage() {
     return (
         <div className="app-layout">
             <aside className="sidebar">
-                <div className="sidebar-logo"><h2>تلي هيلث</h2></div>
+                <div className="sidebar-logo"><h2>كلينيك جو</h2></div>
                 <nav className="sidebar-nav">
                     <Link href="/" className="nav-item"><span className="material-symbols-outlined">home</span>الرئيسية</Link>
                     <Link href="/appointments" className="nav-item"><span className="material-symbols-outlined">calendar_today</span>المواعيد</Link>

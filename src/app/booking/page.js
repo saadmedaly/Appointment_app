@@ -249,7 +249,7 @@ export default function BookingPage() {
             ></div>
 
             <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
-                <div className="sidebar-logo"><h2>{lang === 'ar' ? 'تـيـلي هـيـلث' : 'TeleHealth'}</h2></div>
+                <div className="sidebar-logo"><h2>{lang === 'ar' ? 'كـلـيـنـيـك جـو' : 'ClinicGo'}</h2></div>
                 <nav className="sidebar-nav">
                     <Link href="/" className="nav-item"><span className="material-symbols-outlined">home</span>{t.auth.home}</Link>
                     <Link href="/doctors" className="nav-item"><span className="material-symbols-outlined">search</span>{lang === 'ar' ? 'الأطباء' : 'Médecins'}</Link>

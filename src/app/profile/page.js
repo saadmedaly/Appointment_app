@@ -79,7 +79,7 @@ export default function ProfilePage() {
             ></div>
 
             <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
-                <div className="sidebar-logo"><h2>{lang === 'ar' ? 'تـيـلي هـيـلث' : 'TeleHealth'}</h2></div>
+                <div className="sidebar-logo"><h2>{lang === 'ar' ? 'كـلـيـنـيـك جـو' : 'ClinicGo'}</h2></div>
                 <nav className="sidebar-nav">
                     {navItems.map((item, idx) => (
                         <Link key={idx} href={item.href} className={`nav-item ${item.active ? 'active' : ''}`}>
@@ -199,7 +199,7 @@ export default function ProfilePage() {
                     </div>
 
                     <div className="footer" style={{ textAlign: 'center', marginTop: 32, padding: 16 }}>
-                        <p>© 2026 TeleHealth. {t.auth.allRightsReserved}</p>
+                        <p>© 2026 ClinicGo. {t.auth.allRightsReserved}</p>
                     </div>
                 </div>
             </main>

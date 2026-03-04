@@ -937,7 +937,9 @@ img {
 
 .login-left {
   flex: 1;
-  background: linear-gradient(135deg, #137fec 0%, #0d5fb3 50%, #0a4a8c 100%);
+  background: linear-gradient(135deg, rgba(19, 127, 236, 0.75) 0%, rgba(13, 95, 179, 0.8) 50%, rgba(10, 74, 140, 0.85) 100%), url('/images/bakgrownd.jpg');
+  background-size: cover;
+  background-position: center;
   display: flex;
   flex-direction: column;
   justify-content: center;

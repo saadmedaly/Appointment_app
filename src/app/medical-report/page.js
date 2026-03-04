@@ -44,14 +44,14 @@ function ReportContent() {
     return (
         <div className="page-container">
             <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>تفاصيل التقرير الطبي والوصفة</h2>
-            <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginBottom: 24 }}>صدر في {date} • تلي هيلث ميديكال</p>
+            <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginBottom: 24 }}>صدر في {date} • كلينيك جو ميديكال</p>
 
             <div className="report-card" style={{ marginBottom: 24, background: 'var(--white)', padding: 24, borderRadius: 'var(--radius)', border: '1px solid var(--border-light)' }}>
                 <div className="report-header" style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '2px dashed var(--border-light)', paddingBottom: 20, marginBottom: 20 }}>
                     <div>
-                        <h3 style={{ fontSize: 18, fontWeight: 800, marginBottom: 4, color: 'var(--primary)' }}>مستشفى تلي هيلث الرقمي</h3>
+                        <h3 style={{ fontSize: 18, fontWeight: 800, marginBottom: 4, color: 'var(--primary)' }}>مستشفى كلينيك جو الرقمي</h3>
                         <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>الخدمات الطبية عن بعد</p>
-                        <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>هاتف: 920000000 | telehealth.com</p>
+                        <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>هاتف: 920000000 | clinicgo.com</p>
                     </div>
                     <div style={{ textAlign: 'left' }}>
                         <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>الرقم المرجعي</p>
@@ -107,7 +107,7 @@ function ReportContent() {
                     <div style={{ padding: 20, background: 'var(--bg)', borderRadius: 'var(--radius)', textAlign: 'center', marginTop: 40 }}>
                         <p style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>توقيع الطـبـيـب الإلكتروني المسجل</p>
                         <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--primary)' }}>{doctorInfo?.full_name}</p>
-                        <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>معتمد من نظام تلي هيلث</p>
+                        <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>معتمد من نظام كلينيك جو</p>
                     </div>
                 </div>
             </div>
@@ -124,7 +124,7 @@ export default function MedicalReportPage() {
     return (
         <div className="app-layout">
             <aside className="sidebar">
-                <div className="sidebar-logo"><h2>تلي هيلث</h2></div>
+                <div className="sidebar-logo"><h2>كلينيك جو</h2></div>
                 <nav className="sidebar-nav">
                     <Link href="/" className="nav-item"><span className="material-symbols-outlined">home</span>الرئيسية</Link>
                     <Link href="/medical-records" className="nav-item active"><span className="material-symbols-outlined">description</span>السجلات الطبية</Link>

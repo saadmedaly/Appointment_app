@@ -93,7 +93,7 @@ export default function RegisterPage() {
     return (
         <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
             <header style={{ background: 'var(--white)', borderBottom: '1px solid var(--border)', padding: '16px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <h2 style={{ fontSize: 20, fontWeight: 800, color: 'var(--primary)' }}>TeleHub</h2>
+                <h2 style={{ fontSize: 20, fontWeight: 800, color: 'var(--primary)' }}>ClinicGo</h2>
                 <nav style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
                     <Link href="/" style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-secondary)' }}>{ta.home}</Link>
                     <a href="#" style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-secondary)' }}>{ta.services}</a>
@@ -191,7 +191,7 @@ export default function RegisterPage() {
                 </form>
 
                 <div style={{ textAlign: 'center', marginTop: 40, color: 'var(--text-secondary)', fontSize: 13 }}>
-                    <p>© 2026 TeleHealth. {ta.allRightsReserved}</p>
+                    <p>© 2026 ClinicGo. {ta.allRightsReserved}</p>
                 </div>
             </div>
         </div>
