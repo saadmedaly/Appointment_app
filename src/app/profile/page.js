@@ -166,7 +166,7 @@ export default function ProfilePage() {
                                                 <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--primary)' }}>payments</span>
                                                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{lang === 'ar' ? 'سعر الكشف' : 'Prix consultation'}</span>
                                             </div>
-                                            <p style={{ fontSize: 14, fontWeight: 600 }}>{user.consultation_fee || 1500} {lang === 'ar' ? 'د.ج' : 'DA'}</p>
+                                            <p style={{ fontSize: 14, fontWeight: 600 }}>{user.consultation_fee || 1500} {lang === 'ar' ? 'أوقية' : 'MRU'}</p>
                                         </div>
                                         <div style={{ padding: 16, background: 'var(--bg)', borderRadius: 'var(--radius)', gridColumn: 'span 2' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
@@ -183,7 +183,7 @@ export default function ProfilePage() {
                                                 <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--primary)' }}>location_on</span>
                                                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{tp.city}</span>
                                             </div>
-                                            <p style={{ fontSize: 14, fontWeight: 600 }}>{user.city || (lang === 'ar' ? 'الجزائر العاصمة' : 'Alger')}</p>
+                                            <p style={{ fontSize: 14, fontWeight: 600 }}>{user.city || (lang === 'ar' ? 'نواكشوط' : 'Nouakchott')}</p>
                                         </div>
                                         <div style={{ padding: 16, background: 'var(--bg)', borderRadius: 'var(--radius)' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>

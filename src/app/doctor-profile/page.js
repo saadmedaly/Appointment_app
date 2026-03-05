@@ -133,7 +133,7 @@ function DoctorProfileContent() {
                 <div className="card" style={{ position: 'sticky', top: 24 }}>
                     <div style={{ textAlign: 'center', marginBottom: 20 }}>
                         <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>{tp.consultationFee}</p>
-                        <p style={{ fontSize: 28, fontWeight: 800, color: 'var(--primary)' }}>{price} {lang === 'ar' ? 'د.ج' : 'DA'}</p>
+                        <p style={{ fontSize: 28, fontWeight: 800, color: 'var(--primary)' }}>{price} {lang === 'ar' ? 'أوقية' : 'MRU'}</p>
                         <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>{tp.videoSession}</p>
                     </div>
 

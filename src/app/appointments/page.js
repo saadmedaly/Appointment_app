@@ -28,7 +28,7 @@ export default function AppointmentsPage() {
                 .from('appointments')
                 .select(`
                     id, appointment_time, status, reason, payment_amount, currency,
-                    doctors!doctor_id(id, specialty, full_name, avatar_url, consultation_fee)
+                    doctors(id, specialty, full_name, avatar_url, consultation_fee)
                 `)
                 .eq('patient_id', user.id)
                 .order('appointment_time', { ascending: false });
@@ -52,7 +52,7 @@ export default function AppointmentsPage() {
                         status: apt.status,
                         avatar: apt.doctors?.avatar_url || "/images/doctor-female-1.png",
                         price: Number(apt.payment_amount) || apt.doctors?.consultation_fee || 0,
-                        currency: lang === 'ar' ? 'د.ج' : 'DA',
+                        currency: lang === 'ar' ? 'أوقية' : 'MRU',
                         isUpcoming: dDate >= now || isToday
                     };
                 });
@@ -179,7 +179,7 @@ export default function AppointmentsPage() {
                             <div className="stat-info">
                                 <h4>{ta.totalSpending}</h4>
                                 <p className="stat-value">
-                                    {pastAppointments.filter(a => a.status === "completed").reduce((sum, a) => sum + a.price, 0)} {lang === 'ar' ? 'د.ج' : 'DA'}
+                                    {pastAppointments.filter(a => a.status === "completed").reduce((sum, a) => sum + a.price, 0)} {lang === 'ar' ? 'أوقية' : 'MRU'}
                                 </p>
                             </div>
                             <div className="stat-icon orange">
@@ -294,7 +294,7 @@ export default function AppointmentsPage() {
                                                 </div>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)' }}>
                                                     <span className="material-symbols-outlined" style={{ fontSize: 16 }}>payments</span>
-                                                    {appointment.price} {lang === 'ar' ? 'د.ج' : 'DA'}
+                                                    {appointment.price} {lang === 'ar' ? 'أوقية' : 'MRU'}
                                                 </div>
                                             </div>
 

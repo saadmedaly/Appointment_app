@@ -134,7 +134,7 @@ export default function AdminRevenue() {
                         <div className="stat-card" style={{ borderRight: '4px solid var(--primary)' }}>
                             <div className="stat-info">
                                 <h4>{ta.totalActualRevenue}</h4>
-                                <div className="stat-value">{totalRevenue.toLocaleString()} {payments[0]?.currency || 'DA'}</div>
+                                <div className="stat-value">{totalRevenue.toLocaleString()} {payments[0]?.currency || 'MRU'}</div>
                             </div>
                             <div className="stat-icon blue"><span className="material-symbols-outlined">account_balance_wallet</span></div>
                         </div>
@@ -160,7 +160,7 @@ export default function AdminRevenue() {
                                             <td style={{ fontSize: 12, fontFamily: 'monospace' }}>{p.payment_id ? `${p.payment_id.slice(0, 12)}...` : `#BK-${p.id.slice(0, 8).toUpperCase()}`}</td>
                                             <td>{p.users?.full_name}</td>
                                             <td>{p.doctors?.full_name}</td>
-                                            <td style={{ fontWeight: 600, color: 'var(--primary)' }}>{Number(p.payment_amount).toLocaleString()} {p.currency || 'DA'}</td>
+                                            <td style={{ fontWeight: 600, color: 'var(--primary)' }}>{Number(p.payment_amount).toLocaleString()} {p.currency || 'MRU'}</td>
                                             <td>{new Date(p.appointment_time).toLocaleDateString(lang === 'ar' ? 'ar-SA' : 'fr-FR')}</td>
                                             <td><span className="badge badge-success">{ta.paid}</span></td>
                                         </tr>

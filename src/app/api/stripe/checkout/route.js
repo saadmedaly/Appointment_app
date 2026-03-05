@@ -5,7 +5,7 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export async function POST(req) {
     try {
-        const { doctorId, patientId, amount, doctorName, appointmentTime } = await req.json();
+        const { doctorId, patientId, patientName, amount, doctorName, appointmentTime } = await req.json();
 
         // Create a Checkout Session
         const session = await stripe.checkout.sessions.create({
@@ -13,12 +13,12 @@ export async function POST(req) {
             line_items: [
                 {
                     price_data: {
-                        currency: 'eur', // Changed to EUR for better regional standards
+                        currency: 'eur',
                         product_data: {
                             name: `استشارة طبية - ${doctorName}`,
                             description: `رقم الطبيب: ${doctorId}`,
                         },
-                        unit_amount: Math.round(amount * 100), // convert to cents
+                        unit_amount: Math.round(amount * 100),
                     },
                     quantity: 1,
                 },
@@ -29,6 +29,8 @@ export async function POST(req) {
             metadata: {
                 doctorId,
                 patientId,
+                patientName: patientName || '',
+                doctorName: doctorName || '',
                 appointmentTime,
             },
         });

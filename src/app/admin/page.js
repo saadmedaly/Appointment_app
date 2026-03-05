@@ -262,7 +262,7 @@ export default function AdminDashboard() {
                         <div className="stat-card">
                             <div className="stat-info">
                                 <h4>{ta.revenue}</h4>
-                                <div className="value">{stats.monthlyRevenue.toLocaleString(lang === 'ar' ? 'ar-SA' : 'fr-FR')} {lang === 'ar' ? 'د.ج' : 'DA'}</div>
+                                <div className="value">{stats.monthlyRevenue.toLocaleString(lang === 'ar' ? 'ar-SA' : 'fr-FR')} {lang === 'ar' ? 'أوقية' : 'MRU'}</div>
                                 <div className="trend up"><span className="material-symbols-outlined">trending_up</span> +24%</div>
                             </div>
                             <div className="stat-icon purple"><span className="material-symbols-outlined">payments</span></div>

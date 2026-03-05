@@ -179,7 +179,7 @@ export default function AdminDoctors() {
                                                 </div>
                                             </td>
                                             <td>{doc.specialty}</td>
-                                            <td>{doc.consultation_fee} {lang === 'ar' ? 'د.ج' : 'DA'}</td>
+                                            <td>{doc.consultation_fee} {lang === 'ar' ? 'أوقية' : 'MRU'}</td>
                                             <td>
                                                 <span className="badge" style={{ background: 'var(--success-light)', color: 'var(--success)' }}>
                                                     {lang === 'ar' ? 'نشط' : 'Actif'}
@@ -218,7 +218,7 @@ export default function AdminDoctors() {
                                 <input type="text" value={formData.specialty} onChange={e => setFormData({ ...formData, specialty: e.target.value })} required />
                             </div>
                             <div className="form-group">
-                                <label>{lang === 'ar' ? 'سعر الكشف (د.ج)' : 'Prix consultation (DA)'}</label>
+                                <label>{lang === 'ar' ? 'سعر الكشف (أوقية)' : 'Prix consultation (DA)'}</label>
                                 <input type="number" value={formData.consultation_fee} onChange={e => setFormData({ ...formData, consultation_fee: e.target.value })} required />
                             </div>
                             <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>

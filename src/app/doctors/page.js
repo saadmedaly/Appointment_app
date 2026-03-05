@@ -47,7 +47,7 @@ export default function DoctorsPage() {
                     id: doc.id,
                     name: doc.full_name,
                     specialty: doc.specialty || (lang === 'ar' ? "عام" : "Généraliste"),
-                    city: doc.city || (lang === 'ar' ? "نواكشوط" : "Alger"),
+                    city: doc.city || (lang === 'ar' ? "نواكشوط" : "Nouakchott"),
                     rating: parseFloat(avgRating),
                     reviews: numReviews,
                     experience: doc.experience_years || 5,
@@ -73,8 +73,8 @@ export default function DoctorsPage() {
 
     const currentSpecialties = lang === 'ar' ? specialtiesAr : specialtiesFr;
 
-    const citiesAr = ["جميع المدن", "نواكشوط", "نواذيبو", "روصو", "كيهيدي", "أطار", "زويرات"];
-    const citiesFr = ["Toutes les villes", "Alger", "Oran", "Constantine", "Annaba", "Sétif"];
+    const citiesAr = ["جميع المدن", "نواكشوط", "نواذيبو", "كيفة", "كيهيدي", "روصو", "النعمة", "أطار", "سيلبابي", "الزويرات", "ألاك", "تجكجة", "العيون", "بوكي", "بوتيلميت", "أكجوجت"];
+    const citiesFr = ["Toutes les villes", "Nouakchott", "Nouadhibou", "Kiffa", "Kaédi", "Rosso", "Néma", "Atar", "Sélibaby", "Zouérat", "Aleg", "Tidjikja", "Aioun", "Boghé", "Boutilimit", "Akjoujt"];
 
     const currentCities = lang === 'ar' ? citiesAr : citiesFr;
 
@@ -225,17 +225,17 @@ export default function DoctorsPage() {
                                                 </div>
                                             </div>
 
-                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, borderTop: '1px solid var(--border-light)' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, paddingTop: 12, borderTop: '1px solid var(--border-light)' }}>
                                                 <div>
                                                     <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>{td.nextAvailableSlot}</p>
                                                     <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--primary)' }}>{doctor.nextSlot}</p>
                                                 </div>
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                                                     <div style={{ textAlign: lang === 'ar' ? 'left' : 'right', marginLeft: lang === 'ar' ? 16 : 0, marginRight: lang === 'ar' ? 0 : 16 }}>
                                                         <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>{td.consultationPrice}</p>
-                                                        <p style={{ fontSize: 18, fontWeight: 700 }}>{doctor.price} {lang === 'ar' ? 'د.ج' : 'DA'}</p>
+                                                        <p style={{ fontSize: 18, fontWeight: 700 }}>{doctor.price} {lang === 'ar' ? 'أوقية' : 'MRU'}</p>
                                                     </div>
-                                                    <div style={{ display: 'flex', gap: 8 }}>
+                                                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                                                         <Link href={`/doctor-profile?id=${doctor.id}`} className="btn btn-outline btn-sm">
                                                             {td.viewProfile}
                                                         </Link>

@@ -35,7 +35,7 @@ export default function DoctorDashboard() {
 
             const { data: allApts, error: aptError } = await supabase
                 .from('appointments')
-                .select(`id, appointment_time, status, reason, patient_id, payment_amount, users!patient_id(full_name, avatar_url)`)
+                .select(`id, appointment_time, status, reason, patient_id, payment_amount, patient_name, users(full_name, avatar_url)`)
                 .eq('doctor_id', user.id)
                 .order('appointment_time', { ascending: true });
 
@@ -134,7 +134,7 @@ export default function DoctorDashboard() {
                         <div className="stat-card">
                             <div className="stat-info">
                                 <h4>{td.expectedRevenue}</h4>
-                                <div className="stat-value">{stats.revenue} {lang === 'ar' ? 'د.ج' : 'DA'}</div>
+                                <div className="stat-value">{stats.revenue} {lang === 'ar' ? 'أوقية' : 'MRU'}</div>
                             </div>
                             <div className="stat-icon orange"><span className="material-symbols-outlined">payments</span></div>
                         </div>
@@ -154,12 +154,14 @@ export default function DoctorDashboard() {
                                         {apt.users?.avatar_url ? (
                                             <img src={apt.users.avatar_url} style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover' }} alt="Avatar" />
                                         ) : (
-                                            <div className="avatar" style={{ background: 'var(--primary)', color: 'white', width: 44, height: 44 }}>
-                                                {apt.users?.full_name?.charAt(0) || "P"}
+                                            <div className="avatar" style={{ background: 'var(--primary)', color: 'white', width: 44, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', fontWeight: 700, fontSize: 18 }}>
+                                                {(apt.users?.full_name || apt.patient_name || 'م').charAt(0).toUpperCase()}
                                             </div>
                                         )}
                                         <div style={{ flex: 1 }}>
-                                            <h4 style={{ fontSize: 15, fontWeight: 700 }}>{apt.users?.full_name}</h4>
+                                            <h4 style={{ fontSize: 15, fontWeight: 700 }}>
+                                                {apt.users?.full_name || apt.patient_name || (lang === 'ar' ? 'مريض' : 'Patient')}
+                                            </h4>
                                             <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{apt.reason || td.generalConsultation}</p>
                                         </div>
                                         <div style={{ textAlign: lang === 'ar' ? 'left' : 'right', marginLeft: lang === 'ar' ? 20 : 0 }}>

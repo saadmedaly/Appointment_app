@@ -64,6 +64,7 @@ function BookingContent() {
                 body: JSON.stringify({
                     doctorId: doctor.id,
                     patientId: user.id,
+                    patientName: user.full_name || user.email || 'مريض',
                     amount: total,
                     doctorName: doctor.full_name,
                     appointmentTime: new Date(`${selectedDate}T${selectedTime}:00`).toISOString()
@@ -213,17 +214,17 @@ function BookingContent() {
                     <div style={{ borderBottom: '1px solid var(--border-light)', paddingBottom: 16, marginBottom: 16 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}>
                             <span style={{ fontSize: 14, color: 'var(--text-secondary)' }}>{t.doctorProfile.consultationFee}</span>
-                            <span style={{ fontSize: 14 }}>{consultationFee.toFixed(2)} {lang === 'ar' ? 'د.ج' : 'DA'}</span>
+                            <span style={{ fontSize: 14 }}>{consultationFee.toFixed(2)} {lang === 'ar' ? 'أوقية' : 'MRU'}</span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}>
                             <span style={{ fontSize: 14, color: 'var(--text-secondary)' }}>{tb.vat} (15%)</span>
-                            <span style={{ fontSize: 14 }}>{vat.toFixed(2)} {lang === 'ar' ? 'د.ج' : 'DA'}</span>
+                            <span style={{ fontSize: 14 }}>{vat.toFixed(2)} {lang === 'ar' ? 'أوقية' : 'MRU'}</span>
                         </div>
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 24, padding: '8px 0' }}>
                         <span style={{ fontSize: 16, fontWeight: 800 }}>{tb.total}</span>
-                        <span style={{ fontSize: 22, fontWeight: 900, color: 'var(--primary)' }}>{total.toFixed(2)} {lang === 'ar' ? 'د.ج' : 'DA'}</span>
+                        <span style={{ fontSize: 22, fontWeight: 900, color: 'var(--primary)' }}>{total.toFixed(2)} {lang === 'ar' ? 'أوقية' : 'MRU'}</span>
                     </div>
 
                     <button className="btn btn-primary btn-lg" style={{ width: '100%', height: 54 }} onClick={handleConfirmBooking} disabled={isBooking}>

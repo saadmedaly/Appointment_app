@@ -207,7 +207,7 @@ export default function HomePage() {
                 <h3>{th.upcomingAppointments}</h3>
                 <Link href="/appointments" className="view-all" style={{ textDecoration: 'none' }}>{tc.viewAll}</Link>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '16px', background: 'var(--primary-light)', borderRadius: 'var(--radius)', border: '1px solid rgba(19,127,236,0.15)' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16, padding: '16px', background: 'var(--primary-light)', borderRadius: 'var(--radius)', border: '1px solid rgba(19,127,236,0.15)' }}>
                 <img src={upcomingApt.doctors?.avatar_url || "/images/doctor-female-1.png"} alt="Doctor" className="avatar" style={{ width: 48, height: 48, objectFit: 'cover' }} />
                 <div style={{ flex: 1, textAlign: 'start' }}>
                   <h4 style={{ fontSize: 14, fontWeight: 700 }}>{upcomingApt.doctors?.full_name}</h4>

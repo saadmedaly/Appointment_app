@@ -3,9 +3,11 @@ import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+
+// استخدام service role key إذا كان متاحاً لتجاوز RLS، وإلا نستخدم anon key
 const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 );
 
 export async function GET(req) {
@@ -20,9 +22,9 @@ export async function GET(req) {
         const session = await stripe.checkout.sessions.retrieve(sessionId);
 
         if (session.payment_status === 'paid') {
-            const { doctorId, patientId, appointmentTime } = session.metadata;
+            const { doctorId, patientId, patientName, doctorName, appointmentTime } = session.metadata;
 
-            // Check if appointment already exists to avoid duplicates
+            // التحقق من وجود حجز مكرر
             const { data: existing } = await supabase
                 .from('appointments')
                 .select('id')
@@ -35,7 +37,7 @@ export async function GET(req) {
                 return NextResponse.json({ success: true, appointmentId: existing.id });
             }
 
-            // Create appointment
+            // إنشاء الحجز الجديد مع حفظ اسم المريض كاحتياط
             const { data, error } = await supabase.from('appointments').insert([{
                 doctor_id: doctorId,
                 patient_id: patientId,
@@ -44,10 +46,16 @@ export async function GET(req) {
                 reason: 'استشارة طبية بعد الدفع عبر Stripe',
                 payment_amount: session.amount_total / 100,
                 payment_id: session.id,
-                currency: session.currency?.toUpperCase() || 'MRU'
+                currency: session.currency?.toUpperCase() || 'EUR',
+                // حفظ الأسماء احتياطياً في حالة فشل الـ join
+                patient_name: patientName || null,
+                doctor_name: doctorName || null,
             }]).select().single();
 
-            if (error) throw error;
+            if (error) {
+                console.error("Insert error:", error);
+                throw error;
+            }
 
             return NextResponse.json({ success: true, appointmentId: data.id });
         } else {
